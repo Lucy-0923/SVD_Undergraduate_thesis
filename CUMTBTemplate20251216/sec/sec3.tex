@@ -1,0 +1,507 @@
+\section{奇异值分解的算法综述}
+
+奇异值分解的数值计算方法已经形成了多种经典算法\upcite{Xu-Qian-2011}，不同算法在基本思想、实现方式以及适用场景上各具特点. 为了便于系统分析与比较，本文对每种算法均从三个方面进行介绍，即算法思想、算法步骤以及算法性能. 其中，算法思想用于说明算法的基本原理，算法步骤用于描述具体实现过程，而算法性能则用于分析该算法在数值计算中的性质与适用范围.通过这一统一结构，可以更清晰地刻画各类SVD算法的内在特征，并为后续数值实验中的比较分析奠定基础. 
+
+\subsection{Golub--Kahan SVD算法}
+
+Golub--Kahan SVD算法\upcite{Xu-Qian-2011}是奇异值分解数值计算中最经典、最重要的方法之一. 该算法由Golub和Kahan于20世纪60年代提出，其基本思想来源于对称QR方法，但并不显式构造矩阵 $\bm{A}^{T}\bm{A}$，而是通过对原矩阵进行双对角化，并在双对角矩阵上实施隐式迭代，从而避免了直接形成 $\bm{A}^\mathbf{T}\bm{A}$ 所带来的信息损失与数值不稳定问题.因此，Golub--Kahan方法至今仍是计算稠密矩阵奇异值分解的主流方法之一. 
+
+\textbf{（1）算法思想}
+
+设 $\bm{A} \in \mathbb{R}^{m \times n}$，其中 $m \ge n$.由第二章可知，矩阵 $\bm{A}$ 的奇异值满足
+\[
+\sigma_i = \sqrt{\lambda_i(\bm{A}^\mathbf{T}\bm{A})}.
+\]
+因此从理论上讲，可以先构造 $\bm{A}^\mathbf{T}\bm{A}$，再利用对称QR方法求其特征值与特征向量，进而得到 $\bm{A}$ 的奇异值分解。然而，这种做法存在明显缺陷：一方面，显式形成 $\bm{A}^\mathbf{T}\bm{A}$ 会增大舍入误差；另一方面，矩阵条件数会被平方，从而降低数值稳定性. 
+
+针对上述问题，Golub--Kahan算法采取了一种更为稳定的策略。其第一步不是计算 $\bm{A}^\mathbf{T}\bm{A}$，而是利用一系列Householder变换将矩阵 $\bm{A}$ 约化为双对角矩阵，即构造两个正交矩阵 $\bm{U}$ 和 $\bm{V}$，使得
+\begin{equation}
+	\bm{U}^\mathbf{T} \bm{A} \bm{V}=
+	\begin{bmatrix}
+		\bm{B}\\
+		\bm{0}
+	\end{bmatrix},
+\end{equation}
+其中 $\bm{B} \in \mathbb{R}^{n \times n}$ 为上双对角矩阵，
+\[
+\bm{B}=
+\begin{bmatrix}
+	\delta_1 & \gamma_1 &  &  \\
+	& \delta_2 & \ddots &  \\
+	&  & \ddots & \gamma_{n-1}\\
+	&  &  & \delta_n
+\end{bmatrix}.
+\]
+
+由于正交变换不改变奇异值，故矩阵 $\bm{A}$ 的奇异值与双对角矩阵 $\bm{B}$ 的奇异值相同.这样，原来的SVD问题就被化简为对双对角矩阵 $\bm{B}$ 的SVD问题. 
+
+进一步地，矩阵
+\[
+\bm{B}^\mathbf{T}\bm{B},
+\]
+是一个对称三对角矩阵，因此可以借助对称QR迭代的思想对其进行处理. 但Golub--Kahan算法并不显式形成 $\bm{B}^\mathbf{T}\bm{B}$，而是在双对角矩阵 $\bm{B}$ 上实施带 Wilkinson 位移的隐式迭代，通过Givens变换逐步消去非零的上对角元，使 $\bm{B}$ 逐渐趋于对角化. 最终，对角元的绝对值即为矩阵 $\bm{A}$ 的奇异值，而迭代过程中累积得到的左右正交变换则给出相应的左、右奇异向量. 
+
+因此，Golub--Kahan算法的本质可以概括为两个阶段：首先将一般矩阵约化为双对角矩阵，其次在双对角矩阵上实施隐式QR型迭代以求得奇异值分解. 这种“先约化、后迭代”的思想是现代SVD数值计算的基本框架. 
+
+\textbf{（2）算法步骤}
+
+Golub--Kahan SVD算法可概括为以下三个主要步骤：
+
+
+\textbf{1. 双对角化}
+	
+	利用Householder变换分别从左、右两侧作用于矩阵 $\bm{A}$，逐步将其化为上双对角形式. 于是得到
+	\begin{equation}
+		\bm{U}^\mathbf{T}\bm{A}\bm{V}=
+		\begin{bmatrix}
+			\bm{B}\\
+			\bm{0}
+		\end{bmatrix},
+	\end{equation}
+	其中 $\bm{U} \in \mathbb{R}^{m \times m}$、$\bm{V} \in \mathbb{R}^{n \times n}$ 为正交矩阵，$\bm{B}$ 为 $n \times n$ 上双对角矩阵. 
+	
+\textbf{2. 双对角矩阵上的隐式SVD迭代}
+	
+	对双对角矩阵 $\bm{B}$ 进行带 Wilkinson 位移的隐式迭代. 其基本思想是：选取由右下角 $2\times 2$ 主子块确定的 Wilkinson 位移 $\mu$，然后通过左右交替施加Givens变换，在保持双对角结构的同时逐步压缩非对角元. 该过程本质上对应于对 $\bm{B}^\mathbf{T}\bm{B}$ 进行一次带位移的隐式对称QR迭代，但在计算中并不显式形成 $\bm{B}^\mathbf{T}\bm{B}$. 
+	
+	在一次迭代后，可得到
+	\begin{equation}
+		\widetilde{\bm{B}}=\bm{P}^\mathbf{T}\bm{B}\bm{Q},
+	\end{equation}
+	其中 $\bm{P}$、$\bm{Q}$ 为由Givens变换构成的正交矩阵，且 $\widetilde{\bm{B}}$ 仍保持双对角结构. 
+	
+\textbf{3. 收敛判定与分裂处理}
+	
+	在实际计算中，当双对角元或上对角元足够小时，可将其视为零。常用判据为：
+	\[
+	|\delta_j|\le \varepsilon \|\bm{B}\|_\infty
+	\quad \text{或} \quad
+	|\gamma_j|\le \varepsilon \bigl(|\delta_j|+|\delta_{j+1}|\bigr),
+	\]
+	满足此条件可认为对应元素已经收敛. 
+	
+	若某个 $\gamma_j=0$，则双对角矩阵 $\bm{B}$ 可分裂为两个低阶双对角矩阵，从而将原问题分解为两个更小规模的SVD子问题；若某个 $\delta_j=0$，则可通过适当的Givens变换将其上方对应行元消去，并继续保持双对角结构。重复上述过程，直至矩阵 $\bm{B}$ 收敛为对角矩阵. 
+	
+	此时，设最终得到
+	\[
+	\bm{B} \approx {diag}(\sigma_1,\sigma_2,\dots,\sigma_n),
+	\]
+	则矩阵 $\bm{A}$ 的奇异值分解可表示为
+	\begin{equation}
+		\bm{A}=\bm{U}
+		\begin{bmatrix}
+			\bm{\Sigma}\\
+			\bm{0}
+		\end{bmatrix}
+		\bm{V}^\mathbf{T}.
+	\end{equation}
+
+
+\textbf{（3）算法性能}
+
+Golub--Kahan SVD算法具有良好的数值稳定性和广泛的适用性. 其主要特点体现在以下几个方面：
+
+首先，该算法避免了显式构造 $\bm{A}^\mathbf{T}\bm{A}$，从而减小了由条件数平方带来的数值不利影响，具有较好的稳定性. 特别是在矩阵病态或奇异值分布差异较大时，这一优点尤为重要. 
+
+其次，该算法采用“先双对角化、后迭代”的两阶段结构，使得原本针对一般矩阵的复杂问题转化为针对双对角矩阵的简化问题. 其中，双对角化阶段主要通过Householder变换完成，迭代阶段则通过Givens变换维持双对角结构，因此整体计算过程具有较清晰的数值线性代数结构. 
+
+再次，在计算量方面，双对角化阶段是算法的主要开销。对于 $m \ge n$ 的稠密矩阵，双对角化大约需要
+\[
+4mn^2-\frac{4}{3}n^3,
+\]
+次浮点运算；而对双对角矩阵进行一次Golub--Kahan隐式迭代所需的运算量相对较小. 由此可见，该算法特别适合稠密中小规模矩阵的奇异值分解计算. 
+
+最后，Golub--Kahan算法收敛速度较快. 采用 Wilkinson 位移后，其渐近收敛速度通常可达到三次，这也是该算法在实际软件中得到广泛应用的重要原因之一. 由于其兼具稳定性、通用性和较高效率，Golub--Kahan方法长期以来一直是数值线性代数中计算SVD的经典算法框架.
+
+
+
+\subsection{分而治之法}
+
+分而治之法（Divide-and-Conquer Method）\upcite{Xu-Qian-2011}是20世纪80年代发展起来的一类高效算法，在奇异值分解的数值计算中具有重要地位. 该方法的核心思想是将原问题递归分解为若干规模更小的子问题，并通过适当的组合方式得到整体问题的解. 相较于传统迭代方法，该方法在处理大规模矩阵时具有较高的计算效率. 
+
+\textbf{（1）算法思想}
+
+设 $\bm{B} \in \mathbb{R}^{n \times n}$ 为上双对角矩阵。奇异值分解问题可转化为对称三对角矩阵
+\[
+\bm{T} = \bm{B}^\mathbf{T}\bm{B},
+\]
+的特征值问题. 分而治之法的基本思想是将矩阵 $\bm{T}$ 分解为两个低阶子矩阵与一个低秩修正项之和，即
+\begin{equation}
+	\bm{T} =
+	\begin{bmatrix}
+		\bm{T}_1 & \beta \bm{e}_k \bm{e}_1^\mathbf{T} \\
+		\beta \bm{e}_1 \bm{e}_k^\mathbf{T} & \bm{T}_2
+	\end{bmatrix},
+\end{equation}
+其中 $\bm{T}_1 \in \mathbb{R}^{k \times k}$，$\bm{T}_2 \in \mathbb{R}^{(n-k) \times (n-k)}$，$\bm{e}_k$ 为单位向量. 
+
+首先分别计算子矩阵 $\bm{T}_1$ 和 $\bm{T}_2$ 的特征分解：
+\[
+\bm{T}_i = \bm{Q}_i \bm{D}_i \bm{Q}_i^\mathbf{T}, \quad i=1,2.
+\]
+将其代回原问题后，可以将矩阵 $\bm{T}$ 相似变换为如下形式：
+\begin{equation}
+	\bm{T} = \bm{Q} \bm{H} \bm{Q}^\mathbf{T},
+\end{equation}
+其中 $\bm{Q}$ 为正交矩阵，而 $\bm{H}$ 为如下“箭形矩阵”（arrowhead matrix）：
+\begin{equation}
+	\bm{H} =
+	\begin{bmatrix}
+		\alpha & \bm{z}^\mathbf{T} \\
+		\bm{z} & \bm{D}
+	\end{bmatrix},
+\end{equation}
+其中 $\bm{D}$ 为对角矩阵. 
+
+因此，原问题被转化为求解箭形矩阵 $\bm{H}$ 的特征值问题. 
+
+进一步可证明，$\bm{H}$ 的特征值满足如下非线性方程：
+\begin{equation}
+	f(\lambda) = \lambda - \alpha + \sum_{j=2}^n \frac{z_j^2}{d_j - \lambda} = 0.
+\end{equation}
+
+通过求解该方程即可获得全部特征值，从而得到矩阵 $\bm{T}$ 的谱分解，进而得到原矩阵的奇异值分解. 对子矩阵 $\bm{T}_1$ 和 $\bm{T}_2$ 递归应用上述过程，即可完成整体计算. 
+
+\textbf{（2）算法步骤}
+
+分而治之法的主要计算步骤如下图3.1所示：
+
+\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}[
+		scale=0.61,
+		transform shape,
+		node distance=0.9cm and 1.6cm,
+		every node/.style={font=\small},
+		startstop/.style={
+			rectangle,
+			rounded corners,
+			minimum width=2.6cm,
+			minimum height=0.7cm,
+			draw=black,
+			align=center
+		},
+		process/.style={
+			rectangle,
+			minimum width=3.8cm,
+			minimum height=0.75cm,
+			draw=black,
+			align=center
+		},
+		decision/.style={
+			diamond,
+			aspect=2.2,
+			draw=black,
+			align=center,
+			inner sep=1pt
+		},
+		arrow/.style={
+			->,
+			>=Stealth,
+			thick
+		}
+		]
+		
+		% 节点
+		\node (start) [startstop] {开始};
+		\node (input) [process, below=of start] {输入矩阵 $\bm{A} \in \mathbb{R}^{m\times n}$};
+		\node (bidiag) [process, below=of input] {利用 Householder 变换\\将 $\bm{A}$ 化为上双对角矩阵 $\bm{B}$};
+		\node (constructT) [process, below=of bidiag] {构造对称矩阵 $\bm{T} = \bm{B}^T \bm{B}$};
+		\node (split) [process, below=of constructT] {将 $\bm{T}$ 分解为子矩阵 $\bm{T}_1,\bm{T}_2$\\及一个秩 $1$ 修正项};
+		\node (eig) [process, below=of split] {分别求解 $\bm{T}_1,\bm{T}_2$ 的特征分解};
+		\node (arrowH) [process, below=of eig] {构造箭形矩阵 $\bm{H}$};
+		\node (solve) [process, below=of arrowH] {求解特征方程 $f(\lambda)=0$\\得到 $\bm{H}$ 的特征值};
+		\node (judge) [decision, below=1.2cm of solve] {子问题规模\\是否足够小？};
+		\node (recur) [process, right=3.0cm of judge] {递归执行分解与求解过程};
+		\node (recover) [process, below=1.2cm of judge] {恢复奇异值与奇异向量\\得到 $\bm{A}=\bm{U}\bm{\Sigma}\bm{V}^T$};
+		\node (end) [startstop, below=of recover] {结束};
+		
+		% 连线
+		\draw [arrow] (start) -- (input);
+		\draw [arrow] (input) -- (bidiag);
+		\draw [arrow] (bidiag) -- (constructT);
+		\draw [arrow] (constructT) -- (split);
+		\draw [arrow] (split) -- (eig);
+		\draw [arrow] (eig) -- (arrowH);
+		\draw [arrow] (arrowH) -- (solve);
+		\draw [arrow] (solve) -- (judge);
+		\draw [arrow] (judge) -- node[above] {否} (recur);
+		\draw [arrow] (recur) |- (split);
+		\draw [arrow] (judge) -- node[right] {是} (recover);
+		\draw [arrow] (recover) -- (end);
+		
+	\end{tikzpicture}
+	\caption{分而治之 SVD 算法流程图}
+	\label{fig:dc-svd-flowchart}
+\end{figure}
+
+
+\textbf{（3）算法性能}
+
+分而治之法在大规模矩阵计算中具有显著优势.由于该方法将问题递归分解为多个子问题，并充分利用矩阵结构，其计算复杂度低于传统QR类方法.此外，该方法适合并行计算，在现代高性能计算环境中具有良好的扩展性.
+
+另一方面，该方法涉及求解非线性方程，其实现较为复杂，对数值稳定性与实现精度要求较高.因此，在实际应用中通常需要结合适当的数值技巧以保证计算的可靠性.
+
+总体而言，分而治之法是一种高效而先进的奇异值分解算法，特别适用于大规模矩阵的奇异值计算.
+
+\subsection{Jacobi法}
+
+Jacobi方法\upcite{Xu-Qian-2011}是一类经典的特征值计算方法，其基本思想是通过一系列正交相似变换逐步消去矩阵的非对角元，使矩阵最终收敛为对角形式.该方法最早由Jacobi提出，后被推广用于奇异值分解的数值计算.
+
+\textbf{（1）算法思想}
+
+Jacobi方法的核心在于构造一系列平面旋转变换（Givens变换），对矩阵进行逐步对角化。对于给定的实对称矩阵 $\bm{A} \in \mathbb{R}^{n \times n}$，在每一步迭代中选取一对下标 $(p,q)$，构造正交矩阵
+\[
+\bm{G}(p,q,\theta) =
+\begin{bmatrix}
+	c & s \\
+	-s & c
+\end{bmatrix}, \quad c = \cos\theta,\ s = \sin\theta,
+\]
+使得变换后的矩阵
+\[
+\bm{A}_{k+1} = \bm{G}^\mathbf{T} \bm{A}_k \bm{G},
+\]
+在 $(p,q)$ 位置的非对角元被消去.
+
+通过对 $2 \times 2$ 子矩阵的分析，可以得到旋转参数满足条件
+\begin{equation}
+	cs(\alpha - \gamma) + \beta(c^2 - s^2) = 0,
+\end{equation}
+从而可引入变量 $t = \tan\theta$，并满足
+\begin{equation}
+	t^2 + 2\tau t - 1 = 0,
+\end{equation}
+其中 $\tau = \frac{\gamma - \alpha}{2\beta}$。进一步可得
+\begin{equation}
+	c = \frac{1}{\sqrt{1+t^2}}, \quad s = tc.
+\end{equation}
+
+通过不断进行上述旋转变换，可以逐步减小矩阵的非对角元，使矩阵趋于对角形式.
+
+在奇异值分解中，Jacobi方法通常应用于对称矩阵 $\bm{A}^\mathbf{T} \bm{A}$，或采用双边Jacobi变换直接作用于原矩阵，从而获得奇异值与奇异向量.
+
+\textbf{（2）算法步骤}
+
+Jacobi方法的基本步骤如下图3.2所示：
+
+\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}[
+		scale=0.55,
+		transform shape,
+		node distance=0.9cm and 1.8cm,
+		every node/.style={font=\small},
+		startstop/.style={
+			rectangle,
+			rounded corners,
+			minimum width=2.6cm,
+			minimum height=0.7cm,
+			draw=black,
+			align=center
+		},
+		process/.style={
+			rectangle,
+			minimum width=4.6cm,
+			minimum height=0.8cm,
+			draw=black,
+			align=center
+		},
+		decision/.style={
+			diamond,
+			aspect=2.2,
+			draw=black,
+			align=center,
+			inner sep=1pt
+		},
+		arrow/.style={
+			->,
+			>=Stealth,
+			thick
+		}
+		]
+		
+		% 节点
+		\node (start) [startstop] {开始};
+		\node (input) [process, below=of start] {输入矩阵 $\bm{A}$};
+		\node (construct) [process, below=of input] {构造矩阵 $\bm{A}^T \bm{A}$\\或直接对 $\bm{A}$ 进行双边变换};
+		\node (init) [process, below=of construct] {初始化正交矩阵 $\bm{U}$ 和 $\bm{V}$};
+		\node (select) [process, below=of init] {选择一对下标 $(p,q)$};
+		\node (rotate) [process, below=of select] {构造平面旋转矩阵 $\bm{G}(p,q,\theta)$\\消去对应非对角元};
+		\node (updateA) [process, below=of rotate] {更新矩阵：$\bm{A}\leftarrow \bm{G}^T \bm{A}\bm{G}$};
+		\node (updateUV) [process, below=of updateA] {累积变换，更新奇异向量矩阵};
+		\node (judge) [decision, below=1.3cm of updateUV] {非对角元是否\\足够小？};
+		\node (repeat) [process, right=3.4cm of judge] {继续迭代};
+		\node (output) [process, below=1.3cm of judge] {输出奇异值及对应的奇异向量};
+		\node (end) [startstop, below=of output] {结束};
+		
+		% 连线
+		\draw [arrow] (start) -- (input);
+		\draw [arrow] (input) -- (construct);
+		\draw [arrow] (construct) -- (init);
+		\draw [arrow] (init) -- (select);
+		\draw [arrow] (select) -- (rotate);
+		\draw [arrow] (rotate) -- (updateA);
+		\draw [arrow] (updateA) -- (updateUV);
+		\draw [arrow] (updateUV) -- (judge);
+		\draw [arrow] (judge) -- node[above] {否} (repeat);
+		\draw [arrow] (repeat) |- (select);
+		\draw [arrow] (judge) -- node[right] {是} (output);
+		\draw [arrow] (output) -- (end);
+		
+	\end{tikzpicture}
+	\caption{Jacobi 方法求奇异值分解流程图}
+	\label{fig:jacobi-svd-flowchart}
+\end{figure}
+
+为了衡量收敛过程，引入非对角元的度量：
+\begin{equation}
+	\Omega(\bm{A})^2 = \sum_{i \ne j} a_{ij}^2.
+\end{equation}
+每一步Jacobi变换满足
+\begin{equation}
+	\Omega(\bm{A}_{k+1})^2 = \Omega(\bm{A}_k)^2 - 2a_{pq}^2,
+\end{equation}
+因此该方法具有良好的收敛性. 
+
+\textbf{（3）算法性能}
+
+Jacobi方法具有较高的数值稳定性，特别适用于高精度计算奇异值问题。由于其每一步仅涉及局部旋转变换，因此算法结构简单，易于实现. 
+
+然而，该方法的主要缺点在于收敛速度较慢，通常为线性或次线性收敛，因此在大规模问题中计算效率较低。为提高效率，实际应用中常采用循环Jacobi、阈值Jacobi等改进策略. 
+
+总体而言，Jacobi方法在精度要求较高的场景中具有重要价值，是奇异值分解中一种经典而稳定的数值算法. 
+
+\subsection{二分法}
+
+二分法\upcite{Xu-Qian-2011}是一种基于区间划分思想的特征值计算方法，广泛应用于对称矩阵特征值及奇异值的数值计算中. 与其他直接计算全部奇异值的算法不同，二分法特别适用于求解部分奇异值问题，具有较高的效率和稳定性. 
+
+\textbf{（1）算法思想}
+
+二分法的基本思想是通过区间划分逐步逼近矩阵的特征值。对于给定的对称矩阵 $\bm{A} \in \mathbb{R}^{n \times n}$，设定区间 $(a,b)$，通过判断该区间内特征值的个数，将区间不断二分，从而逐步缩小特征值所在范围. 
+
+该方法的关键在于确定任意实数 $r$ 左侧的特征值个数。为此，引入函数
+\[
+\text{negcount}(\bm{A},r),
+\]
+表示矩阵 $\bm{A}$ 中小于 $r$ 的特征值个数。通过比较 $\text{negcount}(\bm{A},a)$ 与 $\text{negcount}(\bm{A},b)$，即可判断区间 $(a,b)$ 内特征值的数量. 
+
+在奇异值分解中，可通过构造对称矩阵
+\[
+\bm{B} =
+\begin{bmatrix}
+	\bm{0} & \bm{A}^\mathbf{T}\\
+	\bm{A} & \bm{0}
+\end{bmatrix},
+\]
+将奇异值问题转化为对称特征值问题，从而应用二分法进行计算. 
+
+\textbf{（2）算法步骤}
+
+二分法的基本步骤如下图3.3所示：
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[
+		scale=0.6,
+		transform shape,
+		node distance=0.55cm and 1.0cm,
+		every node/.style={font=\footnotesize},
+		startstop/.style={
+			rectangle,
+			rounded corners,
+			minimum width=2.2cm,
+			minimum height=0.50cm,
+			draw=black,
+			align=center
+		},
+		process/.style={
+			rectangle,
+			minimum width=4.2cm,
+			minimum height=0.60cm,
+			draw=black,
+			align=center
+		},
+		decision/.style={
+			diamond,
+			aspect=2.0,
+			draw=black,
+			align=center,
+			inner sep=0.5pt
+		},
+		arrow/.style={
+			->,
+			>=Stealth,
+			thick
+		}
+		]
+		
+		% 节点
+		\node (start) [startstop] {开始};
+		\node (input) [process, below=of start] {输入矩阵 $\bm{A}$ 与初始区间 $(a,b)$};
+		\node (tri) [process, below=of input] {将矩阵 $\bm{A}$ 转化为\\对称三对角矩阵};
+		\node (countab) [process, below=of tri] {计算端点计数\\$n_a=\mathrm{negcount}(\bm{A},a),\ n_b=\mathrm{negcount}(\bm{A},b)$};
+		\node (judge1) [decision, below=0.75cm of countab] {$n_b-n_a=0$？};
+		\node (noeig) [process, right=2.4cm of judge1] {区间 $(a,b)$ 内\\无特征值};
+		\node (mid) [process, below=0.75cm of judge1] {取中点\\$c=\dfrac{a+b}{2}$};
+		\node (countc) [process, below=of mid] {计算\\$n_c=\mathrm{negcount}(\bm{A},c)$};
+		\node (split) [process, below=of countc] {根据特征值分布\\将区间划分为 $(a,c)$ 和 $(c,b)$};
+		\node (judge2) [decision, below=0.8cm of split] {区间长度是否\\小于给定精度 $\varepsilon$？};
+		\node (recur) [process, right=2.6cm of judge2] {对包含特征值的子区间\\递归执行上述过程};
+		\node (output) [process, below=0.8cm of judge2] {取区间中点作为\\特征值近似};
+		\node (end) [startstop, below=of output] {结束};
+		
+		% 连线
+		\draw [arrow] (start) -- (input);
+		\draw [arrow] (input) -- (tri);
+		\draw [arrow] (tri) -- (countab);
+		\draw [arrow] (countab) -- (judge1);
+		
+		\draw [arrow] (judge1) -- node[above] {是} (noeig);
+		\draw [arrow] (judge1) -- node[right] {否} (mid);
+		
+		\draw [arrow] (mid) -- (countc);
+		\draw [arrow] (countc) -- (split);
+		\draw [arrow] (split) -- (judge2);
+		
+		\draw [arrow] (judge2) -- node[above] {否} (recur);
+		\draw [arrow] (recur) |- (countc);
+		
+		\draw [arrow] (judge2) -- node[right] {是} (output);
+		\draw [arrow] (output) -- (end);
+		
+	\end{tikzpicture}
+	\caption{基于 Sturm 序列计数的二分法求特征值流程图}
+	\label{fig:bisection-eig-flowchart}
+\end{figure}
+
+\noindent
+其中$\text{negcount}(\bm{A},r)$ 的计算可通过三对角矩阵的递推公式实现：
+\begin{equation}
+	d_1 = \alpha_1 - r, \quad d_i = \alpha_i - r - \frac{\beta_i^2}{d_{i-1}}, \quad i = 2,3,\dots,n.
+\end{equation}
+统计序列 $\{d_i\}$ 中负数的个数即可得到 $\text{negcount}(\bm{A},r)$. 
+
+\textbf{（3）算法性能}
+
+二分法具有较高的数值稳定性，其计算过程仅涉及简单的递推和区间划分，因此不易受到舍入误差的影响. 此外，该方法能够针对特定区间内的特征值进行计算，避免了对全部特征值的求解，在实际应用中具有较高的效率. 
+
+然而，二分法的收敛速度相对较慢，通常需要多次区间划分才能达到较高精度. 此外，该方法本身只能用于计算特征值，对于特征向量的计算需要结合其他方法（如反幂法）完成. 
+
+总体而言，二分法是一种稳定可靠、适用于局部特征值计算的重要数值方法，在大规模问题和高精度计算中具有重要应用价值. 
+
+\subsection{本章小结}
+
+本章围绕奇异值分解的数值计算方法，系统介绍了几种具有代表性的经典算法，包括 Golub--Kahan 算法、分而治之法、Jacobi 方法以及二分法，并从算法思想、实现步骤及数值性能等方面进行了统一分析. 
+
+首先，Golub--Kahan 算法通过“先双对角化、后隐式迭代”的两阶段策略，将一般矩阵的奇异值分解问题转化为双对角矩阵上的结构化计算问题，避免了显式构造 $\bm{A}^\mathbf{T}\bm{A}$ 所带来的数值不稳定性，具有良好的稳定性和较快的收敛速度，是当前计算稠密矩阵奇异值分解的主流方法. 
+
+其次，分而治之法通过将大规模问题递归分解为若干低阶子问题，并借助箭形矩阵结构求解特征值问题，在大规模矩阵计算中表现出较高的效率和良好的并行性，但其实现相对复杂，对数值稳定性和实现精度要求较高. 
+
+再次，Jacobi 方法基于正交相似变换逐步消去非对角元，其算法结构简单、数值稳定性高，特别适用于高精度奇异值计算问题. 然而，该方法收敛速度较慢，在大规模问题中的计算效率相对较低，因此通常需要结合改进策略以提升性能. 
+
+最后，二分法利用区间划分与 Sturm 序列思想，通过计算特征值分布实现逐步逼近，能够高效求解指定区间内的特征值，具有良好的稳定性和局部计算能力，但其收敛速度较慢，且需要借助其他方法获取特征向量. 
+
+综上所述，不同奇异值分解算法在计算效率、数值稳定性及适用场景方面各具特点：Golub--Kahan 算法具有良好的通用性与稳定性，分而治之法在大规模问题中具有显著优势，Jacobi 方法适用于高精度计算，而二分法则在局部特征值求解中表现突出. 这些算法从不同角度体现了奇异值分解数值计算的核心思想与技术路径. 
+
+本章的研究为后续数值实验与算法性能比较提供了理论基础. 

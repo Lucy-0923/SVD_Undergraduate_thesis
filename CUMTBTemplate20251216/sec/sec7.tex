@@ -1,0 +1,311 @@
+% !Mode::"TeX:UTF-8"
+% !TEX encoding = UTF-8
+\section{参考文献}\label{sec:bib}
+
+\subsection{参考文献格式}
+
+参考文献引文格式依照国家标准《文后参考文献著录规则》（GB/T 7714-2005）执行。各类参考文献条目的编排格式及示例如下。
+
+（1）专著\cite{Liu-Che-Wan}
+
+[序号]（空一格）主要责任者. 文献题名[M]. 出版地：出版者, 出版年：起止页码.
+
+[1] 刘国钩, 陈绍业, 王凤翥, 等. 图书馆目录[M]. 北京：高等教育出版社, 1957：15-18.
+
+（2）期刊文章\cite{Li-Zha-Ye}
+
+[序号] 主要责任者. 文献题名[J]. 刊名, 年, 卷(期)：起止页码.
+
+[2] 李晓东, 张庆红, 叶瑾琳. 气候学研究的若干理论问题[J]. 北京大学学报：自然科学版, 1999, 
+35(1)：101-106.
+
+（3）论文集\cite{Xin}
+
+[序号] 主要责任者. 文献题名[C]. 出版地：出版者, 出版年：起止页码.
+
+[3] 辛希盂. 信息技术与信息服务国际研讨会论文集：A集[C]. 北京：中国社会科学出版社, 1994.
+
+（4）专著、论文集中析出的文献\cite{Zho}
+
+[序号] 析出文献主要责任者. 析出文献题名[文献类型标志]∥专著主要责任者.专著题名. 出版地：出版者, 出版年：起止页码.
+
+[4] 钟文发. 非线性规划在可燃毒物配置中的应用[C]∥赵玮. 运筹学的理论与应用：中国运筹学
+会第五届大会论文集. 西安：西安电子科技大学出版社, 1996：468-471.
+
+（5）学位论文\cite{Zha}
+
+[序号] 主要责任者. 文献题名[D]. 出版地：出版者, 出版年：起止页码.
+
+[5] 张筑生. 微分半动力系统的不变集[D]. 北京：北京大学数学系数学研究所, 1983.
+
+（6）报告\cite{Fen}
+
+[序号] 主要责任者. 文献题名[R]. 出版地：出版者, 出版年：起止页码.
+
+[6] 冯西桥. 核反应堆压力管道与压力容器的LBB分析[R]. 北京：清华大学核能技术设计研究院, 
+1997.
+
+（7）报纸文章\cite{Xie}
+
+[序号] 主要责任者. 文献题名[N]. 报纸名, 出版日期(版次).
+
+[7] 谢希德. 创造学习的新思路[N]. 人民日报, 1998-12-25(10).
+
+（8）国际、国家标准\cite{Sta}
+
+[序号] 发布单位. 技术标准代号, 技术标准名称[S]. 出版地：出版者, 出版日期
+
+[8] 中华人民共和国国家技术监督局. GB/T 16159—1996, 汉语拼音正词法基本规则[S]. 北京：
+中国标准出版社, 1996．
+
+（9）专利\cite{Jia}
+
+[序号] 专利申请者或所有者. 专利题名[P]. 专利国别：专利号, 出版日期.
+
+[9] 姜锅洲. 一种温热外敷药制备方案[P]. 中国：881056073, 1989-07-26.
+
+（10）电子文献\cite{Wan}
+
+[序号] 主要责任者. 电子文献题名[文献类型标志/文献载体标志]. [引用日期]. 获取和访问路径.
+
+[10] 王明亮. 关于中国学术期刊标准化数据库系统工程的进展[EB/OL]. [1998-10-04].
+http：//www.cajcd.edu.cn/pub/wml.tex/980810-2.html.
+
+文献类型标识如下：
+
+(1)文献类型标识：专著[M];期刊[J];论文集[C];学位论文[D];标准[S];报告[R];专利[P];报纸[N];
+
+(2)电子文献类型标识：数据库[DB];计算机程序[CP];电子公告[EB];
+
+(3)电子文献的载体类型及其标识：联机网上数据库[DB/OL];
+
+对于英文文献是类似的\cite{aycheh2018biological}.
+
+[11] Aycheh H M, Seong J K, Shin J H, et al. Biological brain age prediction using cortical thickness data: A large scale cohort study[J]. Frontiers in Aging Neuroscience, 2018, 10:252.
+
+
+\subsection{管理参考文献}
+
+\subsubsection{利用{\fontsize{12pt}{19.5pt} BIBTEX}管理文献}
+这是我们强烈建议的管理参考文献的方式. \textcolor{red}{因为只要你严格按照我们给的方式去做事, 复制, 粘贴, 填空, 那么参考文献的格式绝不会错. }
+
+使用 bibtex 管理文献, 要在CUMTB.tex中用 $\backslash$include\{sec/bibliography\} 并且用\%注释掉了 $\backslash$include\{sec/bibliography1\}. 我们在这里所使用的bst文件gbt7714-unsrt.bst来自于https://github.com/CTeX-org/gbt7714-bibtex-style, 是满足GB/T 7714-2015的格式, 为了与教务处给出的格式完全一致做了部分修改. 
+
+\textcolor{red}{使用方法：请用文本编辑器打开 bibliography.bib, 加入你需要的参考文献. 我已经在其中给出了需要的例子, 大家可以选择正确的文献类型, 复制, 粘贴, 对作者、标题、期刊等等内容进行修改. }
+
+使用这种方法的好处是, 以后再写文章也只需要维护这一个bibliography.bib文件即可, 而且通过控制bst文件来改变参考文献的列出方式, 可以有效防止自己改参考文献不小心改成与教务处规定不同的格式.
+
+下面我们逐一举例进行说明怎样使用 bibliography.bib文件.
+
+\begin{enumerate}
+\item 这是专著
+
+@book\{Liu-Che-Wan,  \% 这是你需要给这个参考文献起的名字, 然后就可以用$\backslash$cite\{这个名字\}来引用了
+
+  title=\{图书馆目录\},
+  
+  author=\{刘国钩 and 陈绍业 and 王凤翥 and 测试\},\%请注意人名之间用“空格+and+空格”隔开
+  
+  publisher=\{高等教育出版社\},
+  
+  address=\{北京\},
+  
+  year=\{1957\},
+  
+  pages=\{15-18\}, \%不写页数也可以正确显示
+  
+\}
+
+\% 这些title, author等的顺序不重要, 但要把这些内容都包括, 尽量不要缺漏以防与教务处要求格式不符.
+
+\item 这是期刊文章
+
+@article\{Li-Zha-Ye, 
+
+  title=\{气候学研究的若干理论问题\},
+  
+  author=\{李晓东 and 张庆红 and 叶瑾琳\},
+  
+  journal=\{北京大学学报：自然科学版\},
+  
+  volume=\{35\}, \% 这是卷
+  
+  number=\{1\}, \%这是期
+  
+  pages=\{101-106\},
+  
+  year=\{1999\},
+  
+\}
+
+\item 这是论文集
+
+@proceedings\{Xin, 
+
+  title=\{信息技术与信息服务国际研讨会论文集：A集\},
+  
+  author=\{辛希盂\},
+  
+  publisher=\{中国社会科学出版社\},
+  
+  address=\{北京\},
+  
+  year=\{1994\},
+  
+  \% 如果需要页码, 直接加上"pages=\{xxx\},"即可
+  
+\}
+
+\item 这是专著、论文集中析出的文献
+
+@inproceedings\{Zho, 
+
+  title=\{非线性规划在可燃毒物配置中的应用\},
+  
+  author=\{钟文发\},\%这是析出文献主要责任者
+  
+  editor=\{赵玮\},\%这是专著责任者
+  
+  booktitle=\{运筹学的理论与应用：中国运筹学会第五届大会论文集\},\% 这是专著题名
+  
+  publisher=\{西安电子科技大学出版社\},
+  
+  address=\{西安\},
+  
+  year=\{1996\},
+  
+  pages=\{468-471\},
+  
+\}
+
+\item 这是学位论文
+
+@thesis\{Zha, 
+
+  title=\{微分半动力系统的不变集\},
+  
+  author=\{张筑生\},
+  
+  school=\{北京大学数学系社会学研究所\},
+  
+  address=\{北京\},
+  
+  year=\{1983\},
+  
+  \% 如果需要页码, 直接加上"pages=\{xxx\},"即可
+  
+\}
+
+\item 这是报告
+
+@techreport\{Fen, \%这是报告
+
+  title=\{核反应堆压力管道与压力容器的LBB分析\},
+  
+  author=\{冯西桥\},
+  
+  publisher=\{清华大学核能技术设计研究院\}, 
+  
+  address=\{北京\},
+  
+  year=\{1997\},
+  
+  \% 如果需要页码, 直接加上"pages=\{xxx\},"即可
+  
+\}
+
+\item 这是报纸文章
+
+@newspaper\{Xie,
+
+  title=\{创造学习的新思路\},
+  
+  author=\{谢希德\},
+  
+  publisher=\{人民日报\},
+  
+  year=\{1998-12-25(10)\}, \%注意报纸“出版日期(版次)”的写法
+  
+\}
+ 
+\item 这是国际、国家标准
+
+@standard\{Sta, 
+
+  title=\{汉语拼音正词法基本规则\}, \%这是技术标准名称
+  
+  author=\{中华人民共和国国家技术监督局\}, \%这是发布单位
+  
+  standardid=\{GB/T 16159—1996\}, \%这是技术标准代号
+    
+  publisher=\{中国标准出版社\},
+  
+  address=\{北京\},
+  
+  year=\{1996\},
+  
+\}
+
+\item 这是专利
+
+@patent\{Jia, 
+
+  title=\{一种温热外敷药制备方案\},
+  
+  author=\{姜锅洲\},
+  
+  patentcountry=\{中国\}, \%这是专利国名
+  
+  patentid=\{881056073\}, \%这是专利号
+  
+  year=\{1989-07-26\}, \%注意出版日期的写法
+  
+\}
+
+\item 这是电子文献中的[EB/OL]
+
+@ebonline\{Wan, 
+
+  title=\{关于中国学术期刊标准化数据库系统工程的进展\},
+  
+  author=\{王明亮\},
+  
+  year=\{[1998-10-04]\}, \%注意引用日期的写法
+  
+  url=\{http：//www.cajcd.edu.cn/pub/wml.tex/980810-2.html\}, \%这是获取和访问路径
+  
+\}
+
+\item 这是一个英文文献
+
+@article\{aycheh2018biological,
+
+title=\{Biological Brain Age Prediction Using Cortical Thickness Data: A Large Scale Cohort Study\},
+
+author=\{Aycheh, Habtamu M and Seong, Jun Kyung and Shin, Jeong Hyeon and Na, Duk L and Kang, Byungkon and Seo, Sang W and Sohn, Kyung Ah\}, \%注意英文名字的写法(姓氏, 名). 这里名用全拼写即可, 会自动转化为首字母
+
+journal=\{Frontiers in Aging Neuroscience\},
+
+volume=\{10\},
+
+pages=\{252\},
+
+year=\{2018\}
+
+\}
+
+\end{enumerate}
+
+对于@ebonline这一项, 如果将其改为monline或jonline或conline或nonline或ronline或sonline或dbonline或cponline, 就可以得到[M/OL]或[J/OL]或[C/OL]或[N/OL]或[R/OL]或[S/OL]或[DB/OL]或[CP/OL]等其他类型的电子文献. 我们只提供了如上类型的电子文献写法.
+
+一般来说, 一个比较省力的方法是, 在google scholar或bing学术或百度学术等学术搜索网站中输入你需要的参考文献, 点击 cite 或引用, 再点击 bibtex , 将对应内容粘贴进 bibliography.bib的对应内容中（一定要跟我们的每一项对应起来, 有时需要稍作修改）即可. 但请一定要注意验证文献本身和写法的正确性（可在MATHSCINET https://mathscinet.ams.org/mathscinet 中查询文献, 在校内可访问）.
+
+
+\subsubsection{自己管理参考文献(强烈不建议!!!!!!)}
+本节中的方法强烈不建议, 因为容易出错. 
+
+如果你实在实在不习惯使用bibtex, 可以在 bibliography1.tex中手动添加文献, 然后使用 $\backslash$include\{sec/bibliography1\} 并且用\%注释掉使用bib控制参考文献的\newline$\backslash$include\{sec/bibliography\}. 类似地, 可以使用google scholar, bing学术和MATHSCINET. 在学术搜索引擎中选择复制粘贴GBT7714的引用格式到bibliography1.tex, 再进行手动修改即可.
+
+如果你已经使用了bibtex, 但是对显示结果有不满意的地方, 或者使用了我们列出范围之外的参考文献的类型（不建议, 因为我们已经列出了教务处规定的所有参考文献类型）, 可以将CUMTB.bbl中的内容粘贴进 bibliography1.tex, 再做修改, 并在其中加入其它你想加入的文献, 然后使用  $\backslash$include\{sec/bibliography1\} 并且用 \%注释掉 $\backslash$include\{sec/bibliography\}. 如果你不习惯使用bibtex, 同样可以自己在 bibliography1.tex, 并在其中手动添加文献, 然后使用 $\backslash$include\{sec/bibliography1\} 并且用\%注释掉使用bib控制参考文献的$\backslash$include\{sec/bibliography\}. 
+
+

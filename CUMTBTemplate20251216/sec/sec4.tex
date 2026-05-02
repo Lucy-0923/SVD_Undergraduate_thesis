@@ -1,0 +1,587 @@
+% !Mode::"TeX:UTF-8"
+% !TEX encoding = UTF-8
+\section{奇异值分解的算法性能实验}
+
+本章通过数值实验对第三章所介绍的四种奇异值分解算法进行性能分析.实验从计算精度、数值稳定性、运行效率以及特定应用场景等方面展开，以比较不同算法的性能特点与适用范围. 
+
+\subsection{随机稠密矩阵上的综合性能比较}
+
+为全面评估不同奇异值分解算法在一般情况下的数值性能，本节选取随机生成的稠密矩阵作为测试对象，对 Golub--Kahan 算法、分而治之法、Jacobi 方法以及二分法（仅计算奇异值）进行综合比较. 
+
+\noindent\textbf{实验设置：}
+
+\textbf{例4.1}使用 Matlab 指令 rand(n) 选取不同规模的随机矩阵 $\bm{A} \in \mathbb{R}^{n \times n}$，其中 $n = 30, 60, 90, 120, 150$.对每一规模矩阵分别应用上述算法进行奇异值分解，并统计各项性能指标的平均值.
+
+\textbf{评价指标：}
+
+	1. 运行时间：算法执行所需时间；
+	
+	2. 奇异值相对误差：
+	\[
+	\frac{\|\bm{\sigma} - \bm{\sigma}^{*}\|_2}{\|\bm{\sigma}^{*}\|_2},
+	\]
+	其中 $\bm{\sigma}^{*}$ 为 MATLAB 内置函数计算结果.
+	
+	3. 分解残差：
+	\[
+	\|\bm{A} - \bm{U}\bm{\Sigma} \bm{V}^\mathbf{T}\|_F.
+	\]
+	
+	4. 正交性误差：
+	\[
+	\|\bm{U}^\mathbf{T} \bm{U} - \bm{I}\|_F, \quad \|\bm{V}^\mathbf{T} \bm{V} - \bm{I}\|_F.
+	\]
+	其中 $\bm{I}$ 为对应的单位矩阵.
+
+\noindent\textbf{实验结果及分析：}
+
+表~\ref{tab:exp1} 给出了例4.1不同规模下各算法的性能对比结果. 
+
+\begin{table}[H]
+	\centering
+	\caption{例4.1 随机稠密矩阵上各算法性能比较}
+	\label{tab:exp1}
+	\begin{tabular}{c c c c c c c}
+		\toprule
+		$n$ & 方法 & 时间(s) & 奇异值误差 & 分解残差 & $\bm{U}$正交误差 & $\bm{V}$正交误差 \\
+		\midrule
+		
+		\multirow{3}{*}{30}
+		& 分而治之 & 0.000473 & $0$ & $1.63\times10^{-15}$ & $6.29\times10^{-15}$ & $6.01\times10^{-15}$ \\
+		& Golub-Kahan & 0.000487 & $0$ & $1.63\times10^{-15}$ & $6.29\times10^{-15}$ & $6.01\times10^{-15}$ \\
+		& Jacobi & 0.007428 & $3.10\times10^{-15}$ & $5.11\times10^{-13}$ & $1.42\times10^{-15}$ & $3.21\times10^{-14}$ \\
+		
+		\midrule
+		\multirow{3}{*}{60}
+		& 分而治之 & 0.001060 & $0$ & $1.71\times10^{-15}$ & $1.09\times10^{-14}$ & $1.03\times10^{-14}$ \\
+		& Golub-Kahan & 0.000993 & $0$ & $1.71\times10^{-15}$ & $1.09\times10^{-14}$ & $1.03\times10^{-14}$ \\
+		& Jacobi & 0.016195 & $5.70\times10^{-15}$ & $6.41\times10^{-13}$ & $2.62\times10^{-15}$ & $8.82\times10^{-14}$ \\
+		
+		\midrule
+		\multirow{3}{*}{90}
+		& 分而治之 & 0.001872 & $0$ & $2.34\times10^{-15}$ & $1.63\times10^{-14}$ & $1.60\times10^{-14}$ \\
+		& Golub-Kahan & 0.001851 & $0$ & $2.34\times10^{-15}$ & $1.63\times10^{-14}$ & $1.60\times10^{-14}$ \\
+		& Jacobi & 0.037196 & $9.98\times10^{-15}$ & $1.00\times10^{-12}$ & $3.79\times10^{-15}$ & $1.80\times10^{-13}$ \\
+		
+		\midrule
+		\multirow{3}{*}{120}
+		& 分而治之 & 0.002191 & $0$ & $2.37\times10^{-15}$ & $1.90\times10^{-14}$ & $1.91\times10^{-14}$ \\
+		& Golub-Kahan & 0.002274 & $0$ & $2.37\times10^{-15}$ & $1.90\times10^{-14}$ & $1.91\times10^{-14}$ \\
+		& Jacobi & 0.068641 & $1.32\times10^{-14}$ & $1.10\times10^{-12}$ & $4.99\times10^{-15}$ & $2.77\times10^{-13}$ \\
+		
+		\midrule
+		\multirow{3}{*}{150}
+		& 分而治之 & 0.003862 & $0$ & $2.37\times10^{-15}$ & $2.36\times10^{-14}$ & $2.36\times10^{-14}$ \\
+		& Golub-Kahan & 0.004292 & $0$ & $2.37\times10^{-15}$ & $2.36\times10^{-14}$ & $2.36\times10^{-14}$ \\
+		& Jacobi & 0.122190 & $1.75\times10^{-14}$ & $1.01\times10^{-12}$ & $6.19\times10^{-15}$ & $4.09\times10^{-13}$ \\
+		
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\noindent\textit{注：二分法仅计算奇异值，不涉及奇异向量计算，因此未参与分解残差与正交性误差比较. }
+
+从运行时间对比，见图~\ref{fig:exp1_time}可以看出，Jacobi 方法的计算时间随矩阵规模增长显著增加，明显慢于其他算法. 这主要是由于 Jacobi 方法需要通过多次平面旋转逐步消去非对角元，其计算复杂度较高。而 Golub--Kahan 算法与分而治之法在各规模下均表现出较高的计算效率，且增长趋势较为平缓。二分法由于仅计算奇异值，运行时间最短. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.44\textwidth]{exp1_time.jpg}
+	\caption{例4.1 不同算法运行时间对比}
+	\label{fig:exp1_time}
+\end{figure}
+
+从奇异值相对误差，见图~\ref{fig:exp1_sv}可以观察到，Golub--Kahan 算法与分而治之法的误差基本保持在机器精度范围（约 $10^{-16}$），表现出极高的数值精度.而 Jacobi 方法的误差随规模增大逐渐上升，说明其精度略逊.二分法在奇异值计算方面同样具有较高精度. 
+
+\begin{figure}[H]
+	\centering
+	 \includegraphics[width=0.6\textwidth]{exp1_sv_error.jpg}
+	\caption{例4.1 奇异值相对误差对比}
+	\label{fig:exp1_sv}
+\end{figure}
+
+在分解残差方面，见图~\ref{fig:exp1_res}，Golub--Kahan 算法与分而治之法的残差稳定在 $10^{-15}$ 量级，而 Jacobi 方法约为 $10^{-12}$，表明其分解精度相对较低. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{exp1_residual.jpg}
+	\caption{例4.1 分解残差对比}
+	\label{fig:exp1_res}
+\end{figure}
+
+
+
+在正交性误差方面，见图~\ref{fig:exp1_orthUV}，Golub--Kahan 算法与分而治之法能够稳定保持较高的正交性，而 Jacobi 方法的误差随规模增加逐渐增大，说明其数值稳定性较弱.
+
+\begin{figure}[H]
+	\centering
+	\begin{minipage}[t]{0.45\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{exp1_U_error.jpg}
+		
+		{\small 例4.1 $\bm{U}$ 正交性误差对比}
+	\end{minipage}
+	\hfill
+	\begin{minipage}[t]{0.45\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{exp1_V_error.jpg}
+		
+		{\small 例4.1 $\bm{V}$ 正交性误差对比}
+	\end{minipage}
+	\caption{例4.1 中 $\bm{U}$ 与 $\bm{V}$ 的正交性误差对比}
+	\label{fig:exp1_orthUV}
+\end{figure}
+
+\noindent\textbf{实验小结：}
+
+综合实验结果可知，在随机稠密矩阵情况下，Golub--Kahan 算法与分而治之法在计算效率与数值精度之间取得了良好的平衡，是实际应用中最为可靠的奇异值分解方法；Jacobi 方法虽然具有较好的理论收敛性，但在计算效率与数值稳定性方面表现较弱；二分法适用于只需计算奇异值的场景，但无法直接获得完整的奇异值分解. 
+
+该实验结果从数值角度验证了第三章中对各类算法性能特征的理论分析. 
+
+\subsection{病态矩阵上的数值稳定性比较}
+
+\subsubsection*{实验目的}
+
+为了研究奇异值分解算法在病态问题中的数值稳定性，本实验选取经典的 Hilbert 矩阵作为测试对象。Hilbert 矩阵具有极大的条件数，其数值计算极易受到舍入误差的影响，是检验数值算法稳定性的典型案例. 
+
+\subsubsection*{实验设置}
+
+\textbf{例4.2} 通过Matlab指令hilb(n)取矩阵 $\bm{A} \in \mathbb{R}^{n\times n}$ 为 Hilbert 矩阵：
+\[
+\bm{A_{ij}} = \frac{1}{i + j - 1}, \quad i,j = 1,2,\dots,n.
+\]
+选取矩阵规模 $n=10,20,30,40,50$，分别采用 Golub-Kahan 方法、分而治之方法、Jacobi 方法以及二分法进行计算. 
+
+\subsubsection*{实验结果与分析}
+
+表~\ref{tab:exp2} 给出了例4.2不同规模 Hilbert 矩阵下各算法的平均性能指标. 
+
+\begin{table}[H]
+	\centering
+	\caption{例4.2 病态矩阵上各算法性能比较}
+	\label{tab:exp2}
+	
+	\small
+	\resizebox{\textwidth}{!}{
+		\begin{tabular}{c c c c c c c c}
+			\toprule
+			$n$ & 方法 & 时间(s) & sv误差 & 残差 & $\bm{U}$误差 & $\bm{V}$误差 & 条件数 \\
+			\midrule
+			
+			\multirow{3}{*}{10}
+			& 分而治之 & $8.89\times10^{-5}$ & $0$ & $3.50\times10^{-16}$ & $1.85\times10^{-15}$ & $2.32\times10^{-15}$ & $1.60\times10^{13}$ \\
+			& Golub-Kahan & $1.13\times10^{-4}$ & $0$ & $3.50\times10^{-16}$ & $1.85\times10^{-15}$ & $2.32\times10^{-15}$ & $1.60\times10^{13}$ \\
+			& Jacobi & $1.25\times10^{-2}$ & $1.97\times10^{-15}$ & $2.38\times10^{-14}$ & $4.59\times10^{-16}$ & $8.13\times10^{-15}$ & $1.60\times10^{13}$ \\
+			
+			\midrule
+			\multirow{3}{*}{20}
+			& 分而治之 & $2.10\times10^{-4}$ & $0$ & $4.31\times10^{-16}$ & $2.94\times10^{-15}$ & $3.66\times10^{-15}$ & $2.11\times10^{18}$ \\
+			& Golub-Kahan & $2.35\times10^{-4}$ & $0$ & $4.31\times10^{-16}$ & $2.94\times10^{-15}$ & $3.66\times10^{-15}$ & $2.11\times10^{18}$ \\
+			& Jacobi & $2.87\times10^{-3}$ & $9.17\times10^{-15}$ & $4.87\times10^{-14}$ & $2.70\times10^{0}$ & $3.37\times10^{-14}$ & $2.11\times10^{18}$ \\
+			
+			\midrule
+			\multirow{3}{*}{30}
+			& 分而治之 & $3.63\times10^{-4}$ & $0$ & $1.34\times10^{-15}$ & $3.79\times10^{-15}$ & $4.28\times10^{-15}$ & $5.10\times10^{18}$ \\
+			& Golub-Kahan & $3.80\times10^{-4}$ & $0$ & $1.34\times10^{-15}$ & $3.79\times10^{-15}$ & $4.28\times10^{-15}$ & $5.10\times10^{18}$ \\
+			& Jacobi & $5.41\times10^{-3}$ & $2.36\times10^{-14}$ & $3.94\times10^{-14}$ & $3.07\times10^{0}$ & $6.65\times10^{-14}$ & $5.10\times10^{18}$ \\
+			
+			\midrule
+			\multirow{3}{*}{40}
+			& 分而治之 & $5.65\times10^{-4}$ & $0$ & $1.12\times10^{-15}$ & $4.25\times10^{-15}$ & $4.46\times10^{-15}$ & $6.16\times10^{18}$ \\
+			& Golub-Kahan & $4.99\times10^{-4}$ & $0$ & $1.12\times10^{-15}$ & $4.25\times10^{-15}$ & $4.46\times10^{-15}$ & $6.16\times10^{18}$ \\
+			& Jacobi & $9.29\times10^{-3}$ & $2.99\times10^{-14}$ & $7.64\times10^{-14}$ & $3.87\times10^{0}$ & $1.07\times10^{-13}$ & $6.16\times10^{18}$ \\
+			
+			\midrule
+			\multirow{3}{*}{50}
+			& 分而治之 & $3.09\times10^{-4}$ & $0$ & $9.06\times10^{-16}$ & $5.33\times10^{-15}$ & $4.92\times10^{-15}$ & $1.72\times10^{19}$ \\
+			& Golub-Kahan & $5.35\times10^{-4}$ & $0$ & $9.06\times10^{-16}$ & $5.33\times10^{-15}$ & $4.92\times10^{-15}$ & $1.72\times10^{19}$ \\
+			& Jacobi & $1.28\times10^{-2}$ & $1.74\times10^{-14}$ & $3.85\times10^{-14}$ & $5.80\times10^{0}$ & $1.57\times10^{-13}$ & $1.72\times10^{19}$ \\
+			
+			\bottomrule
+		\end{tabular}
+	}
+\end{table}
+
+\noindent\textit{注：二分法仅计算奇异值，不涉及奇异向量计算，因此未参与分解残差与正交性误差比较. }
+
+从表~\ref{tab:exp2} 可以看出，随着矩阵规模的增大，Hilbert 矩阵的条件数迅速增长，表明问题的病态性显著增强. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.55\textwidth]{fig/exp2/cond.jpg}
+	\caption{例4.2 Hilbert 矩阵条件数变化趋势}
+	\label{fig:exp2_cond}
+\end{figure}
+
+在奇异值误差方面，分而治之方法与 Golub-Kahan 方法均保持机器精度水平，而 Jacobi 方法的误差逐渐增大. 二分法在奇异值计算上具有最高精度. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.55\textwidth]{fig/exp2/sv_error.jpg}
+	\caption{例4.2 病态矩阵下奇异值相对误差对比}
+	\label{fig:exp2_sv}
+\end{figure}
+
+在分解残差方面，Golub-Kahan 方法与分而治之方法始终保持在 $10^{-15}$ 量级，而 Jacobi 方法的残差明显偏大. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.55\textwidth]{fig/exp2/residual.jpg}
+	\caption{例4.2 病态矩阵下分解残差对比}
+	\label{fig:exp2_residual}
+\end{figure}
+
+特别值得注意的是，在正交性误差方面，见图~\ref{fig:exp2_uv}，Jacobi 方法的 $\bm{U}$ 正交误差在部分规模下达到 $10^0$ 量级，说明其在病态问题中出现严重数值不稳定现象.
+
+\begin{figure}[H]
+	\centering
+	\begin{minipage}[t]{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig/exp2/U_orth.jpg}
+		
+		{\small 例4.2 病态矩阵下 $\bm{U}$ 正交性误差}
+	\end{minipage}
+	\hfill
+	\begin{minipage}[t]{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig/exp2/V_orth.jpg}
+		
+		{\small 例4.2 病态矩阵下 $\bm{V}$ 正交性误差}
+	\end{minipage}
+	\caption{例4.2 病态矩阵下 $\bm{U}$ 与 $\bm{V}$ 的正交性误差对比}
+	\label{fig:exp2_uv}
+\end{figure}
+
+在计算效率方面，Jacobi 方法的运行时间显著高于其他方法，而 Golub-Kahan 与分而治之方法具有更高的计算效率. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{fig/exp2/time.jpg}
+	\caption{例4.2 病态矩阵下运行时间对比}
+	\label{fig:exp2_time}
+\end{figure}
+
+\subsubsection*{实验小结}
+
+本实验通过 Hilbert 病态矩阵验证了不同奇异值分解算法在数值稳定性方面的显著差异。实验结果表明：
+
+1. Jacobi 方法在病态矩阵上容易产生严重误差放大；
+
+2. Golub-Kahan 方法与分而治之方法具有良好的数值稳定性；
+
+3. 二分法在奇异值计算方面具有最高精度；
+
+4. 矩阵条件数的快速增长是导致误差放大的主要原因. 
+
+\subsection{不同规模下的计算效率与可扩展性比较}
+
+\subsubsection*{实验目的}
+
+为了研究奇异值分解算法在大规模问题中的计算效率与可扩展性，本实验通过逐步增大矩阵规模，分析不同算法在计算时间及数值精度方面的变化趋势，从而评估各算法在实际大规模数据处理中的适用性. 
+
+\subsubsection*{实验设置}
+
+\textbf{例4.3} 设使用Matlab指令rand(n)取测试矩阵为随机生成的稠密矩阵 $\bm{A} \in \mathbb{R}^{n\times n}$，矩阵规模选取为
+\[
+n = 50, 100, 200, 500, 1000, 2000.
+\]
+
+分别采用三种方法进行奇异值分解：分而治之法、 Golub-Kahan 方法、 Jacobi 方法. 
+
+考虑到 Jacobi 方法在大规模情况下计算复杂度较高，当 $n > 500$ 时不再进行计算. 
+
+\noindent
+实验评价指标包括：运行时间；分解残差；$\bm{U}$ 正交性误差；$\bm{V}$ 正交性误差. 
+
+\subsubsection*{实验结果与分析}
+
+图4.10、图4.11和表~\ref{tab:exp3} 给出了不同规模下各算法的主要性能指标. 
+
+\begin{figure}[H]
+	\centering
+	
+	\begin{minipage}[t]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig/exp3/time.jpg}
+		
+		{\small 例4.3 不同规模下的运行时间对比}
+	\end{minipage}
+	\hfill
+	\begin{minipage}[t]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig/exp3/residual.jpg}
+		
+		{\small 例4.3 不同规模下的分解残差对比}
+	\end{minipage}
+	
+	\caption{例4.3 不同规模下运行时间与分解残差对比}
+	\label{fig:exp3_part1}
+\end{figure}
+
+
+
+\begin{table}[H]
+	\centering
+	\caption{例4.3 不同规模下各算法性能比较}
+	\label{tab:exp3}
+	
+	\small
+	\resizebox{\textwidth}{!}{
+		\begin{tabular}{c c c c c c c}
+			\toprule
+			$n$ & 方法 & 时间(s) & 分解残差 & $\bm{U}$误差 & $\bm{V}$误差 \\
+			\midrule
+			
+			\multirow{3}{*}{50}
+			& 分而治之 & 0.0238 & $2.00\times10^{-15}$ & $9.69\times10^{-15}$ & $9.80\times10^{-15}$ \\
+			& Golub-Kahan & 0.0330 & $2.77\times10^{-15}$ & $1.49\times10^{-14}$ & $1.42\times10^{-14}$ \\
+			& Jacobi & 0.3590 & $1.26\times10^{-14}$ & $7.14\times10^{0}$ & $9.03\times10^{-14}$ \\
+			
+			\midrule
+			\multirow{3}{*}{100}
+			& 分而治之 & 0.0143 & $3.35\times10^{-15}$ & $1.92\times10^{-14}$ & $2.19\times10^{-14}$ \\
+			& Golub-Kahan & 0.0156 & $3.76\times10^{-15}$ & $3.15\times10^{-14}$ & $3.04\times10^{-14}$ \\
+			& Jacobi & 1.4543 & $1.77\times10^{-14}$ & $1.01\times10^{1}$ & $1.76\times10^{-13}$ \\
+			
+			\midrule
+			\multirow{3}{*}{200}
+			& 分而治之 & 0.0263 & $4.54\times10^{-15}$ & $3.44\times10^{-14}$ & $4.67\times10^{-14}$ \\
+			& Golub-Kahan & 0.0830 & $6.81\times10^{-15}$ & $8.53\times10^{-14}$ & $8.78\times10^{-14}$ \\
+			& Jacobi & 6.7133 & $2.52\times10^{-14}$ & $1.41\times10^{1}$ & $3.57\times10^{-13}$ \\
+			
+			\midrule
+			\multirow{3}{*}{500}
+			& 分而治之 & 0.1021 & $5.05\times10^{-15}$ & $6.43\times10^{-14}$ & $9.35\times10^{-14}$ \\
+			& Golub-Kahan & 1.5277 & $1.13\times10^{-14}$ & $2.43\times10^{-13}$ & $2.42\times10^{-13}$ \\
+			& Jacobi & 59.429 & $3.96\times10^{-14}$ & $2.24\times10^{1}$ & $8.87\times10^{-13}$ \\
+			
+			\midrule
+			\multirow{2}{*}{1000}
+			& 分而治之 & 0.4882 & $6.26\times10^{-15}$ & $1.16\times10^{-13}$ & $1.71\times10^{-13}$ \\
+			& Golub-Kahan & 20.16 & $1.64\times10^{-14}$ & $4.89\times10^{-13}$ & $4.94\times10^{-13}$ \\
+			
+			\midrule
+			\multirow{2}{*}{2000}
+			& 分而治之 & 2.6111 & $7.84\times10^{-15}$ & $2.10\times10^{-13}$ & $3.14\times10^{-13}$ \\
+			& Golub-Kahan & 245.17 & $2.35\times10^{-14}$ & $1.00\times10^{-12}$ & $9.91\times10^{-13}$ \\
+			
+			\bottomrule
+		\end{tabular}
+	}
+\end{table}
+\vspace{0mm}
+\noindent\textit{注：Jacobi 方法在大规模情况下计算成本过高，因此在 $n>500$ 时未进行计算. }
+
+\begin{figure}[H]
+	\centering
+	
+	\begin{minipage}[t]{0.45\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig/exp3/U_orth.jpg}
+		
+		{\small 例4.3 不同规模下的 $\bm{U}$ 正交性误差对比}
+	\end{minipage}
+	\hfill
+	\begin{minipage}[t]{0.45\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig/exp3/V_orth.jpg}
+		
+		{\small 例4.3 不同规模下的 $\bm{V}$ 正交性误差对比}
+	\end{minipage}
+	
+	\caption{例4.3 不同规模下 $\bm{U}$ 与 $\bm{V}$ 正交性误差对比}
+	\label{fig:exp3_part2}
+\end{figure}
+
+从表~\ref{tab:exp3} 及上述图4.10和图4.11可以看出：
+
+(1)计算效率，随着矩阵规模的增大，各算法的运行时间均显著增加，但增长趋势存在明显差异：
+
+1. 分而治之方法增长最为缓慢，在 $n=2000$ 时仍保持在可接受范围;
+
+2. Golub-Kahan 方法增长较快，在大规模下计算时间明显增加;
+
+3. Jacobi 方法运行时间呈爆炸式增长，在 $n=500$ 时已达到较高计算成本.
+
+(2)数值稳定性，在分解残差方面，各算法均保持在 $10^{-14} \sim 10^{-15}$ 量级，说明均具有较好的分解精度. 
+
+在正交性误差方面：
+
+1. 分而治之方法与 Golub-Kahan 方法始终保持较小误差；
+
+2. Jacobi 方法在大规模下 $\bm{U}$ 正交误差达到 $10^{1}$ 量级，表现出明显的数值不稳定性. 
+
+
+(3)可扩展性分析综合运行时间与精度指标可以看出：
+
+1. 分而治之方法具有最优的可扩展性； 
+ 
+2. Golub-Kahan 方法适用于中等规模问题；
+ 
+3. Jacobi 方法不适用于大规模计算. 
+
+\subsubsection*{实验小结}
+
+本实验通过大规模矩阵测试验证了不同奇异值分解算法在计算效率与可扩展性方面的显著差异。结果表明：
+
+1. 分而治之方法在大规模问题中具有明显优势；
+
+2. Golub-Kahan 方法兼顾稳定性与通用性；
+
+3. Jacobi 方法计算成本高且稳定性较差；
+
+4. 在实际大数据场景中，应优先选择具有良好可扩展性的算法. 
+
+\subsection{仅计算奇异值时二分法的优势实验}
+
+
+\subsubsection*{实验目的}
+
+针对大规模矩阵奇异值计算问题，传统基于完整分解的方法（如特征值分解）计算成本较高.本实验通过构造双对角矩阵，利用 Sturm 序列与二分法，仅计算部分奇异值，研究该方法在计算效率与数值精度方面的表现. 
+
+\subsubsection*{实验设置}
+
+\textbf{例4.4.} 通过Matlab指令rand(1,n)得到主对角线元素,rand(1,n-1)得到副对角线元素,再利用diag指令将两种对角线元素生成对应的对角矩阵然后相加从而构造上双对角矩阵 $\bm{B}$，并考虑对称三对角矩阵：
+\[
+\bm{T} = \bm{B}^\mathbf{T} \bm{B}.
+\]
+
+选取矩阵规模：
+\[
+n = 500, 1000, 2000, 5000,
+\]
+
+\noindent 
+考虑到实际问题中通常更关注谱两端的特征信息，本实验仅计算矩阵奇异值序列两端的部分奇异值，即最大端的若干个奇异值和最小端的若干个奇异值，并将所得结果与 Matlab 自带函数 \texttt{eig} 的计算结果进行对比分析.
+
+\subsubsection*{实验结果与分析}
+
+表~\ref{tab:exp4} 给出了不同规模下的运行时间与误差结果.
+
+\begin{table}[H]
+	\centering
+	\caption{例4.4 二分法与参考算法性能比较}
+	\label{tab:exp4}
+	\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ccccc@{}}
+		\toprule
+		$n$ & 二分法时间(s) & 参考法时间(s) & 最小端误差 & 最大端误差 \\
+		\midrule
+		500  & 0.011049 & 0.007599 & $9.90\times10^{-14}$ & $2.46\times10^{-13}$ \\
+		1000 & 0.004443 & 0.017957 & $1.75\times10^{-13}$ & $2.06\times10^{-13}$ \\
+		2000 & 0.006708 & 0.067533 & $1.80\times10^{-13}$ & $1.58\times10^{-13}$ \\
+		5000 & 0.014875 & 0.375736 & $1.73\times10^{-13}$ & $2.47\times10^{-13}$ \\
+		\bottomrule
+	\end{tabular*}
+\end{table}
+
+\noindent\textit{注：最小端误差与最大端误差均为相对误差，参考算法为Matlab自带函数eig.}
+
+\textbf{(1)运行时间对比:}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{fig/exp4/time.jpg}
+	\caption{例4.4 二分法与参考算法运行时间对比}
+\end{figure}
+
+计算效率随规模优势显现，在较小规模（如 $n=500$）时，二分法与参考算法耗时接近，但随着规模增大，参考算法时间迅速增长，而二分法增长缓慢.
+
+在 $n=5000$ 时：
+\[
+\text{二分法} \approx 0.015s,\quad \text{参考法} \approx 0.376s,
+\]
+加速比超过 20 倍，体现出明显优势.
+
+\textbf{(2)两端奇异值对比($n=5000$):}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.60\textwidth]{fig/exp4/small_errorandlarge_error.jpg}
+	\caption{例4.4 最大规模下两端奇异值对比}
+\end{figure}
+
+从图4.13可以看出，二分法计算结果与参考值几乎完全重合，说明该方法在局部谱计算中具有极高精度.
+
+\textbf{(3)误差变化趋势:}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.49\textwidth]{fig/exp4/small_compare.jpg}
+	\includegraphics[width=0.49\textwidth]{fig/exp4/large_compare.jpg}
+	\caption{例4.4 最小端与最大端误差变化趋势}
+\end{figure}
+
+从图4.14可以看出，无论矩阵规模如何变化，二分法在最小端与最大端的相对误差始终稳定在$10^{-13} \sim 10^{-14}$量级，说明其具有良好的数值稳定性.
+
+当矩阵规模进一步扩大时，完整特征值分解方法计算成本极高甚至不可行，而二分法仍可稳定计算部分奇异值，具有良好的扩展性.
+
+\subsubsection*{实验小结}
+
+本实验表明：
+
+1.Sturm 序列方法能够稳定、精确地定位特征值.
+
+2.二分法适用于大规模矩阵奇异值计算，在仅需部分奇异值时其效率远优于传统方法.
+
+3. 二分法是处理大规模稀疏谱问题的重要工具.当矩阵规模进一步扩大时，完整特征值分解方法计算成本极高，而二分法仍可稳定计算部分奇异值，具有良好的扩展性.
+
+\subsection{本章小结}
+
+本章围绕矩阵奇异值分解（SVD）的多种数值算法展开系统实验研究，分别从随机稠密矩阵、病态矩阵以及大规模矩阵三个典型场景出发，对分而治之算法、Golub-Kahan算法、Jacobi算法以及基于Sturm序列的二分法进行了全面比较分析.
+
+\textbf{（1）总体实验结论}
+
+实验结果表明，不同算法在计算效率、数值稳定性以及适用范围方面具有显著差异：
+
+ 1. 分而治之算法与Golub-Kahan算法在绝大多数情况下均能保持机器精度，并具有较高的计算效率，是当前主流的SVD计算方法；
+ 
+ 2. Jacobi算法虽然具有较好的理论正交性，但在大规模或病态问题中计算效率较低，且易出现误差放大现象；
+ 
+ 3. 二分法不涉及奇异向量计算，在仅需奇异值的场景下具有显著的效率优势，尤其适用于大规模问题.
+
+\textbf{（2）算法性能对比总结}
+
+为更直观地展示各算法特性，表~\ref{tab:summary} 给出了不同算法在多个维度上的综合对比. 
+
+\begin{table}[H]
+	\centering
+	\caption{SVD算法综合性能对比}
+	\label{tab:summary}
+	\begin{tabular}{c c c c c}
+		\toprule
+		算法 & 计算效率 & 数值稳定性 & 是否计算奇异向量 & 适用场景 \\
+		\midrule
+		分而治之 & 高 & 高 & 是 & 大规模稠密矩阵 \\
+		Golub-Kahan & 高 & 高 & 是 & 通用SVD计算 \\
+		Jacobi & 低 & 中（病态下差） & 是 & 小规模高精度需求 \\
+		二分法 & 极高（部分谱） & 高 & 否 & 大规模部分奇异值 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\textbf{（3）不同场景下的算法选择建议}
+
+结合实验结果，可以针对不同应用场景给出如下建议：
+
+ 1. \textbf{一般工程计算}：优先选择 Golub-Kahan 或分而治之算法，兼顾效率与稳定性；
+ 
+ 2. \textbf{病态矩阵问题}：优先采用 Golub-Kahan 或分而治之算法，以避免误差放大；
+ 
+ 3. \textbf{高精度小规模问题}：可考虑 Jacobi 方法；
+ 
+ 4. \textbf{大规模数据分析（如PCA、信号处理）}：当仅需部分奇异值时，推荐使用二分法.
+
+\textbf{（4）本章主要结论}
+
+综上所述，本章通过系统数值实验验证了以下核心结论：
+
+1. SVD算法在不同问题规模与条件数下表现差异显著；
+
+2.分而治之与Golub-Kahan方法在稳定性与效率之间取得了良好平衡；
+
+3. Jacobi方法在病态问题中存在明显数值不稳定性；
+
+4. 基于Sturm序列的二分法在大规模部分谱计算中具有独特优势；
+
+5. 算法选择应结合问题规模、精度需求及计算目标进行综合考虑.
+
+第四章研究不仅验证了各类SVD算法的数值特性，也为后续实际应用（如数据降维、图像压缩等）中的算法选择提供了理论依据.

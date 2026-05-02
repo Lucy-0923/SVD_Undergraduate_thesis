@@ -1,0 +1,159 @@
+\section{奇异值分解的基本概念和主要性质}
+
+奇异值分解不仅提供了矩阵的一种分解形式，还构建了一套完整的理论体系. 总体而言，其核心性质可以从结构分解、谱关系、低秩表示以及变分特性四个方面进行刻画. 
+
+
+\subsection{奇异值与特征值的关系}
+
+奇异值分解与特征值分解之间存在紧密联系，这种联系使得一般矩阵的问题可以转化为对称矩阵的谱问题进行研究. 
+
+
+\textbf{定义1（奇异值的定义\upcite{Zha-Zha-2022a}）}  
+设 $\bm{A} \in \mathbb{R}^{m \times n}$. 则矩阵 $\bm{A}$ 的奇异值可以表示为
+\begin{equation}
+	\sigma_k = \sqrt{\lambda_k(\bm{A}^\mathbf{T} \bm{A})},
+\end{equation}
+其中 $\lambda_k(\bm{A}^\mathbf{T} \bm{A})$ 为矩阵 $\bm{A}^\mathbf{T} \bm{A}$ 的特征值，且均为非负实数.
+
+上述结果说明，奇异值分解可以通过对对称矩阵 $\bm{A}^\mathbf{T} \bm{A}$ 或 $\bm{A}\bm{A}^\mathbf{T}$ 的特征值分解来获得。这一性质在理论分析与数值计算中具有重要意义，因为对称矩阵具有良好的谱性质，其特征值和特征向量更易于计算和分析.
+
+
+\textbf{性质2.1.1（与对称矩阵的关系\upcite{Zha-Zha-2022a}）}  
+由上述关系出发，可进一步得到
+\begin{equation}
+	\bm{A}^\mathbf{T} \bm{A} \bm{v_k} = \sigma_k^2 \bm{v_k}, \quad \bm{A} \bm{A}^\mathbf{T} \bm{u_k} = \sigma_k^2 \bm{u_k}, 
+\end{equation}
+因此，右奇异向量 $\bm{v_k}$ 是对称矩阵 $\bm{A}^\mathbf{T} \bm{A}$ 的特征向量，左奇异向量 $\bm{u_k}$ 是对称矩阵 $\bm{A} \bm{A}^T$ 的特征向量，对应的特征值均为 $\sigma_k^2$.
+
+
+\textbf{性质2.1.2（奇异向量基本关系\upcite{Zha-Zha-2022a}）}  
+设 $\bm{v_k}$ 为矩阵 $\bm{A}$ 的右奇异向量，$\bm{u_k}$ 为对应的左奇异向量，则有
+\begin{equation}
+	\bm{A} \bm{v_k} = \sigma_k \bm{u_k}, \quad \bm{A}^\mathbf{T} \bm{u_k} = \sigma_k \bm{v_k}, 
+\end{equation}
+这表明右奇异向量在矩阵 $\bm{A}$ 的作用下被映射为左奇异向量，同时其长度被缩放为 $\sigma_k$ 倍.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{SVD的基本分解定理}
+
+\textbf{定理2.2.1（奇异值分解定理\upcite{Zha-Zha-2022a}\upcite{Zha-Gu-2024}）}  
+对于任意矩阵 $\bm{A} \in \mathbb{R}^{m \times n}$，存在正交矩阵
+\[
+\bm{U} \in \mathbb{R}^{m \times m},\quad \bm{V} \in \mathbb{R}^{n \times n},
+\]
+以及对角矩阵 $\bm{\Sigma} \in \mathbb{R}^{m \times n}$，使得
+\begin{equation}
+	\bm{A} = \bm{U} \bm{\Sigma} \bm{V}^\mathbf{T},
+\end{equation}
+其中 $\bm{\Sigma}$ 的对角元素为非负实数，通常按非增顺序排列：
+\[
+\sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_r \ge 0,
+\]
+这些数称为矩阵 $\bm{A}$ 的奇异值. 
+
+\textbf{性质2.2.1（约化奇异值分解\upcite{Zha-Zha-2022a}\upcite{Zha-Gu-2024}）}  
+设 $\mathrm{rank}(\bm{A})=r$，则仅有前 $r$ 个奇异值非零，因此奇异值分解可写为约化形式：
+\begin{equation}
+	\bm{A} = \bm{U}_r \bm{\Sigma}_r \bm{V}_r^\mathbf{T},
+\end{equation}
+其中 $\bm{U}_r \in \mathbb{R}^{m \times r}$，$\bm{V}_r \in \mathbb{R}^{n \times r}$，$\bm{\Sigma}_r \in \mathbb{R}^{r \times r}$ 为对角矩阵. 
+
+该表示去除了与零奇异值对应的冗余部分，在理论分析与数值计算中更为常用. 
+
+从几何角度来看，该分解揭示了任意线性变换均可表示为三个基本变换的复合：首先通过正交变换 $\bm{V}^\mathbf{T}$ 对输入空间进行旋转（或反射），随后通过对角矩阵 $\bm{\Sigma}$ 在各坐标轴方向进行伸缩，最后再通过正交变换 $\bm{U}$ 对结果进行旋转.因此，奇异值分解从本质上刻画了线性变换的”旋转—拉伸—旋转”结构. 
+
+
+\subsection{低秩分解与最佳逼近性质}
+
+奇异值分解不仅揭示了矩阵的结构特征，还提供了一种重要的表示方式，即将矩阵分解为若干个简单矩阵的叠加形式. 
+
+
+\textbf{性质2.3.1（秩1分解\upcite{Demmel-2011}）}  
+设矩阵 $\bm{A}$ 的奇异值分解为 $\bm{A} = \bm{U} \bm{\Sigma} \bm{V}^\mathbf{T}$，则有
+\begin{equation}
+	\bm{A} = \sum_{k=1}^{r} \sigma_k \bm{u_k} \bm{v_k}^\mathbf{T},
+\end{equation}
+其中每一项 $\sigma_k \bm{u_k} \bm{v_k}^T$ 均为秩为1的矩阵，式(2.6)称为矩阵$\bm{A}$的秩1分解. 
+
+该结果表明，任意矩阵均可以表示为若干个秩1矩阵的线性组合，从而将复杂矩阵分解为一系列简单结构的叠加. 
+
+在实际应用中，通常只保留前 $k$ 个较大的奇异值，从而得到矩阵的低秩近似：
+\begin{equation}
+	\bm{A}_k = \sum_{i=1}^{k} \sigma_i \bm{u_i} \bm{v_i}^\mathbf{T},
+\end{equation}
+该矩阵称为 $\bm{A}$ 的截断奇异值分解（truncated SVD）. 
+
+\textbf{定理2.3.1（Eckart--Young--Mirsky定理\upcite{Demmel-2011}\upcite{Gol-Van-2014}）}  
+设 $\bm{A}\in\mathbb{R}^{m \times n}$ 的奇异值分解为 $\bm{A} = \bm{U} \bm{\Sigma} \bm{V}^\mathbf{T}$，则在所有满足 $\mathrm{rank}(\bm{B}) \le k$ 的矩阵中，矩阵
+\begin{equation}
+	\bm{A}_k = \sum_{i=1}^{k} \sigma_i \bm{u_i} \bm{v_i}^\mathbf{T}, 
+\end{equation}
+是最优逼近，即
+\begin{equation}
+	\|\bm{A} - \bm{A}_k\|_F = \min_{\mathrm{rank}(\bm{B}) \le k} \|\bm{A} - \bm{B}\|_F, 
+\end{equation}
+并且其误差满足
+\begin{equation}
+	\|\bm{A} -\bm{A}_k\|_F^2 = \sum_{i=k+1}^{r} \sigma_i^2, 
+\end{equation}
+
+该定理说明，在所有秩不超过 $k$ 的矩阵中，由前 $k$ 个奇异值及其对应奇异向量构造的矩阵能够在Frobenius范数意义下最优地逼近原矩阵. 
+
+从几何角度来看，该过程等价于在所有低维子空间中寻找一个最佳子空间，使得原矩阵在该子空间上的投影误差最小.因此，奇异值的大小反映了矩阵在不同方向上的重要程度. 进一步地，上述误差表达式表明，截断奇异值分解的误差完全由被舍弃的奇异值决定。当奇异值快速衰减时，仅保留少量奇异值即可获得较高精度的近似. 
+
+因此，低秩逼近是奇异值分解最重要的应用之一，其在数据降维、图像压缩以及机器学习等领域中具有广泛应用. 
+
+
+
+
+
+
+\subsection{奇异值的变分性质与谱界}
+
+除了结构分解与低秩表示之外，奇异值还具有重要的极值性质，这些性质从优化角度刻画了矩阵的作用强度. 
+
+\textbf{性质2.4.1（最大奇异值的变分表征\upcite{Xu-Qian-2011}）}  
+矩阵 $\bm{A}$ 的最大奇异值满足
+\begin{equation}
+	\sigma_1 = \max_{\bm{x} \ne 0} \frac{\|\bm{A}\bm{x}\|}{\|\bm{x}\|}, 
+\end{equation}
+等价地，
+\begin{equation}
+	\sigma_1 = \max_{\|\bm{x}\|=1} \|\bm{A}\bm{x}\|.
+\end{equation}
+
+该表达式说明，在所有单位向量中，总存在一个方向，使得经过矩阵 $\bm{A}$ 作用后，其长度被放大到最大，而这一最大放大倍数正是最大奇异值 $\sigma_1$. 从这一角度来看，最大奇异值刻画了矩阵对向量的”最大拉伸能力”，因此也称为矩阵的算子范数（或2-范数）. 
+
+\textbf{性质2.4.2（谱界性质\upcite{Xu-Qian-2011}）}  
+设 $\lambda$ 为矩阵 $\bm{A}$ 的任意特征值，则有
+\begin{equation}
+	|\lambda| \le \sigma_1.
+\end{equation}
+
+该结果表明，矩阵的所有特征值均被最大奇异值所控制，即奇异值给出了矩阵谱的一个上界. 
+
+综合来看，奇异值不仅反映了矩阵在不同方向上的伸缩程度，而且通过其极值性质刻画了线性变换的最强作用方向. 这些性质进一步从优化与谱分析的角度揭示了奇异值分解的深层意义. 
+
+
+
+\subsection{本章小结}
+
+本章围绕奇异值分解的主要理论性质，从结构分解、谱关系、低秩逼近以及变分性质四个方面进行了系统分析. 首先，通过奇异值分解定理，说明任意矩阵均可表示为两个正交变换与一个对角伸缩变换的复合形式，从而揭示了线性变换的基本结构特征。在此基础上，进一步分析了奇异值与特征值之间的内在联系，说明奇异值可由对称矩阵 $\bm{A}^\mathbf{T}\bm{A}$ 或 $\bm{A} \bm{A}^\mathbf{T}$ 的特征值刻画，从而建立了奇异值分解与谱理论之间的紧密联系. 
+
+随后，通过秩1分解及Eckart--Young--Mirsky定理，系统阐述了奇异值分解在低秩逼近问题中的最优性，表明截断奇异值分解能够在给定秩约束下实现对原矩阵的最优近似. 此外，从变分角度出发，分析了奇异值的极值性质，说明最大奇异值刻画了矩阵对向量的最大放大能力，并对矩阵的谱范围起到控制作用. 
+
+综上所述，奇异值分解从结构、谱及优化三个层面统一刻画了矩阵的本质特征：既揭示了线性变换的几何机制，又提供了最优低秩近似的理论基础，同时通过极值性质刻画了矩阵作用的强度. 这一理论体系不仅加深了对矩阵本质的理解，也为后续奇异值分解数值算法的研究奠定了坚实基础. 

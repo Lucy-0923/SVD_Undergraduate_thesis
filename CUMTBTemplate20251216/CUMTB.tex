@@ -1,0 +1,84 @@
+% !Mode::"TeX:UTF-8"
+% !TEX encoding = UTF-8
+\documentclass[hyperref,a4paper,UTF8,12pt]{CUMTBTemplate}
+
+%%%%%%%此处为页眉，需要更改为正确的毕业年份%%%%%%%
+\chead{\zihao{5}中国矿业大学（北京）2026届本科毕业设计(论文)}%页眉
+%%%%%%%结束更改%%%%%%%
+
+%%%%%%%如果要加包或声明请在这里加%%%%%%%
+\usepackage{graphicx}
+\graphicspath{
+	{fig/exp1/}
+	{fig/exp2/}
+	{fig/exp3/}
+	{fig/exp4/}
+	{fig/exp5/}
+	{fig/exp6/}
+}
+\setlength{\headheight}{15pt}
+
+
+\usepackage{listings}
+\usepackage{xcolor}
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+
+\lstset{
+	language=Matlab,
+	basicstyle=\ttfamily\footnotesize,
+	keywordstyle=\color{blue},
+	commentstyle=\color{green!50!black},
+	stringstyle=\color{red},
+	numbers=left,
+	numberstyle=\tiny,
+	stepnumber=1,
+	numbersep=6pt,
+	frame=single,
+	breaklines=true,
+	breakatwhitespace=false,
+	showstringspaces=false,
+	keepspaces=true,
+	columns=fullflexible,
+	tabsize=4
+}
+
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{bm}
+
+%%%%%%%结束加包或者声明%%%%%%%
+
+
+
+\begin{document}
+%%%%%%%下面的\formatSpacing是为了调整各种行距，请不要更改%%%%%%%
+\formatSpacing
+%%%%%%%结束调整行距%%%%%%%
+
+
+
+%%%%%%%此处可能有需要更改的地方%%%%%%%
+\include{sec/cover} %插入封面和扉页，请自己去sec/cover.tex填充个人信息，不用改这段代码
+\includepdf{pdf/shengming.pdf}    %插入诚信声明，不用改这段代码
+\includepdfmerge{pdf/renwushu.pdf,1-2}%插入任务书，不用改这段代码
+%\includepdf{pdf/keyan.pdf}    %插入结合科研，如果有结合科研就自己填好word文档，保存为keyan.pdf加进去，如果没有就注释掉
+\include{sec/abstract}%插入中英文摘要，请自己去sec/abstract修改成自己的摘要，不用改这段代码
+\include{sec/content}     %目录，不用改这段代码
+\include{sec/sec1}     %正文，请自己去写自己正文的内容，按需保留
+\include{sec/sec2}     %正文，请自己去写自己正文的内容，按需保留
+\include{sec/sec3}     %正文，请自己去写自己正文的内容，按需保留
+\include{sec/sec4}
+\include{sec/sec5}
+\include{sec/sec6}
+%可以继续新建你自己正文的内容
+%\include{sec/bibliography} %文献列表--如果你用bibtex维护参考文献就保留这段代码
+\include{sec/bibliography1} %文献列表--如果直接写参考文献就保留这段代码
+\include{sec/acknowledge}%致谢，请自己去写自己的内容，不用改这段代码
+\include{sec/appendix1}     %附录1，请自己去写自己的内容，不用改这段代码
+%%%%%%%结束可能有需要更改的地方%%%%%%%
+
+
+\end{document}
+
+
+

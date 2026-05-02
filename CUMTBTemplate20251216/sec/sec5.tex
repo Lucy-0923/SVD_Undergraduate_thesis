@@ -1,0 +1,304 @@
+\section{奇异值分解的算法应用实例}
+
+本章从实际应用角度出发，选取主成分分析与图像压缩两个典型案例，展示奇异值分解（SVD）在数据降维与信息压缩中的重要作用\upcite{Guo-Li-Yang-2020}. 通过理论分析与数值实验相结合的方式，验证SVD在实际问题中的有效性与实用价值.
+
+\subsection{基于奇异值分解的主成分分析}
+
+\subsubsection*{方法原理}
+
+主成分分析（Principal Component Analysis, PCA）是一种经典的数据降维方法，其核心思想是通过线性变换将原始高维数据映射到低维空间，同时尽可能保留数据中的主要信息. 
+
+设经过中心化处理后的数据矩阵为 $\bm{X} \in \mathbb{R}^{m \times n}$，则其奇异值分解为：
+\[
+\bm{X} = \bm{U} \bm{\Sigma} \bm{V}^\mathbf{T},
+\]
+其中$\bm{U}$ 和 $\bm{V}$ 为正交矩阵，$\bm{\Sigma}$ 为对角矩阵，其对角元素为奇异值，按降序排列. PCA的本质是选取前 $k$ 个最大奇异值对应的右奇异向量构成低维子空间，从而实现降维与特征提取. 
+
+\subsubsection*{实验设计}
+
+\textbf{例5.1} 本文选用MNIST手写数字数据集进行实验。原始图像大小为 $28 \times 28$，将其展开为784维向量. 为降低计算复杂度，选取前10000个样本进行分析. 
+
+实验步骤如下图5.1所示：
+
+\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}[
+		scale=0.6,
+		transform shape,
+		node distance=0.9cm and 1.2cm,
+		every node/.style={font=\small},
+		startstop/.style={
+			rectangle,
+			rounded corners,
+			minimum width=2.6cm,
+			minimum height=0.75cm,
+			draw=black,
+			align=center
+		},
+		process/.style={
+			rectangle,
+			minimum width=3.8cm,
+			minimum height=1.0cm,
+			draw=black,
+			align=center
+		},
+		arrow/.style={
+			->,
+			>=Stealth,
+			thick
+		}
+		]
+		
+		% 节点（横向排列）
+		\node (start) [startstop] {开始};
+		\node (input) [process, right=of start] {输入原始图像数据};
+		\node (pre) [process, right=of input] {对图像数据进行归一化\\并作中心化处理};
+		\node (svd) [process, right=of pre] {对数据矩阵进行奇异值分解};
+		\node (decay) [process, right=of svd] {分析奇异值的衰减规律};
+		
+		\node (reconstruct) [process, below=of decay] {选取不同主成分个数 $k$\\进行图像重构};
+		\node (error) [process, left=of reconstruct] {计算重构误差并分析其变化趋势};
+		\node (energy) [process, left=of error] {计算累计解释方差\\确定有效维度};
+		\node (visual) [process, left=of energy] {利用前两个主成分\\进行数据可视化};
+		\node (end) [startstop, left=of visual] {结束};
+		
+		% 连线
+		\draw [arrow] (start) -- (input);
+		\draw [arrow] (input) -- (pre);
+		\draw [arrow] (pre) -- (svd);
+		\draw [arrow] (svd) -- (decay);
+		\draw [arrow] (decay) -- (reconstruct);
+		\draw [arrow] (reconstruct) -- (error);
+		\draw [arrow] (error) -- (energy);
+		\draw [arrow] (energy) -- (visual);
+		\draw [arrow] (visual) -- (end);
+		
+	\end{tikzpicture}
+	\caption{基于奇异值分解的图像降维与重构实验流程图}
+	\label{fig:image-svd-exp-flowchart}
+\end{figure}
+
+\subsubsection*{实验结果与分析}
+
+\textbf{（1）奇异值衰减分析:}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{fig/exp5/singular_value_decay.png}
+	\caption{ 奇异值衰减曲线}
+	\label{fig:svd_decay}
+\end{figure}
+
+从图\ref{fig:svd_decay}可以看出，奇异值在对数尺度下呈现明显的快速衰减趋势.前若干个奇异值占据了绝大部分能量，而后续奇异值迅速趋近于零.这表明MNIST数据具有显著的低秩结构特征.
+
+\textbf{（2）累计解释方差分析:}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{fig/exp5/explained_variance.png}
+	\caption{累计解释方差随主成分数量变化曲线}
+	\label{fig:variance}
+\end{figure}
+
+由图\ref{fig:variance}可知，当主成分数量约为85时，累计解释方差已达到90\%，说明仅需较少的主成分即可保留数据的大部分信息.
+
+\textbf{（3）图像重构分析:}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth,trim=2cm 1.5cm 2cm 1.5cm,clip]{fig/exp5/reconstruction.png}
+	\caption{不同主成分数下的图像重构结果（$k=10,50,100$）}
+	\label{fig:reconstruction}
+\end{figure}
+
+从图\ref{fig:reconstruction}可以观察到，随着主成分数量的增加，图像质量逐渐提高：当 $k=10$ 时图像较模糊，而 $k=100$ 时已接近原始图像.
+
+\textbf{（4）重构误差分析：}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{fig/exp5/reconstruction_error.png}
+	\caption{重构误差随主成分数量变化曲线}
+	\label{fig:error}
+\end{figure}
+
+数值结果如下：
+\[
+\text{MSE}_{k=10}=0.034024,\quad
+\text{MSE}_{k=50}=0.011556,\quad
+\text{MSE}_{k=100}=0.005594
+\]
+
+由图\ref{fig:error}可知，随着主成分数量的增加，重构误差显著下降.
+
+\textbf{（5）低维可视化分析：}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{fig/exp5/pca_digits.png}
+	\caption{基于前两个主成分的MNIST数据可视化（按数字分类）}
+	\label{fig:pca_digits}
+\end{figure}
+
+图5.6展示了 MNIST 数据在前两个主成分张成的二维空间中的投影结果.可以看到，各类数字样本在该平面上并非完全随机分布，而是呈现出一定的区域聚集特征，这说明 PCA 降维后仍然保留了原始数据中的部分判别信息.与此同时，不同类别之间仍存在较明显的交叉与重叠，这表明前两个主成分虽然能够反映样本总体分布特征，但对复杂类别边界的刻画仍然有限.因此，该结果既验证了 PCA 在可视化高维数据方面的有效性，也说明仅靠低维线性投影难以完全解决手写数字识别中的分类问题.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{fig/exp5/pca_parity.png}
+	\caption{基于前两个主成分的MNIST数据可视化（奇偶分类）}
+	\label{fig:pca_parity}
+\end{figure}
+
+紧接着进一步分析图5.7可以发现，奇数与偶数样本在低维空间中呈现出一定的分离趋势，说明主成分具有一定的判别能力.但从图中也可以看到，两类样本之间仍存在较明显的重叠区域，这表明前两个主成分虽然能够反映奇偶类别之间的部分差异，却不足以实现完全分离.其原因在于，PCA 主要保留的是数据总体方差最大的方向，而这些方向未必就是最优的分类方向.因此，该图既说明了 PCA 在降维可视化中的有效性，也反映出其在线性判别方面存在一定局限，后续还需结合更多特征或监督学习方法进一步提升分类效果.
+
+\subsubsection*{实验小结}
+
+本实验使用MNIST数据集基于奇异值分解实现了主成分分析.实验结果表明：
+
+1. 奇异值呈快速衰减，数据具有低秩结构；
+
+2. 少量主成分即可保留大部分信息；
+
+3. PCA能够有效实现图像压缩与重构；
+
+4. 降维后的特征具有一定的分类能力.
+
+
+综上，奇异值分解为主成分分析提供了坚实的理论基础，是高维数据处理的重要工具.
+
+\subsection{基于奇异值分解的图像压缩}
+
+\subsubsection*{方法原理}
+
+对于彩色图像，其由红（R）、绿（G）、蓝（B）三个通道组成，可表示为三个矩阵的组合：
+\[
+\bm{I} = (\bm{R}, \bm{G}, \bm{B}),
+\]
+
+对于每个通道矩阵 $\bm{A} \in \mathbb{R}^{m \times n}$，可进行奇异值分解：
+\[
+\bm{A} = \bm{U} \bm{\Sigma} \bm{V}^\mathbf{T},
+\]
+
+通过保留前 $k$ 个奇异值及对应的奇异向量，可以构造低秩近似矩阵：
+\[
+\bm{A}_k = \bm{U}_k \bm{\Sigma}_k \bm{V}_k^\mathbf{T},
+\]
+
+分别对三个通道进行低秩近似后再进行合并，即可得到压缩后的彩色图像. 由于奇异值通常呈快速衰减趋势，因此仅需较少的主成分即可保留图像的主要结构信息.
+
+\subsubsection*{实验设计}
+
+本文选取一幅校园图片分辨率为 $3072 \times 4096$ 的彩色图像进行实验. 首先对图像进行归一化处理，并分离为R、G、B三个通道. 随后分别对三个通道进行奇异值分解，并选取不同的主成分数 $k$ 进行低秩重构.
+
+实验选取 $k = 10, 50, 100, 200$，并计算对应的压缩率与重构误差，以分析压缩性能.
+
+\subsubsection*{实验结果与分析}
+
+\textbf{（1）原始图像:}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.48\textwidth]{fig/exp6/original_image.png}
+	\caption{校园原始彩色图像}
+	\label{fig:original}
+\end{figure}
+
+原始图像分辨率为 $3072 \times 4096$，包含丰富的颜色与纹理信息.
+
+\textbf{（2）奇异值衰减分析:}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{fig/exp6/rgb_svd_decay.png}
+	\caption{RGB三个通道奇异值衰减曲线}
+	\label{fig:rgb_svd}
+\end{figure}
+
+从图\ref{fig:rgb_svd}可以看出，三个通道的奇异值均呈现快速衰减趋势，说明图像数据具有显著的低秩结构特性。这表明可以通过低秩近似有效实现图像压缩.
+
+\textbf{（3）图像压缩效果对比:}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{fig/exp6/color_reconstruction.png}
+	\caption{不同主成分数下的图像压缩效果（$k=10,50,100,200$）}
+	\label{fig:compression}
+\end{figure}
+
+由图\ref{fig:compression}可以观察到：
+
+ 当 $k=10$ 时，图像严重模糊，仅保留整体结构；
+ 
+ 当 $k=50$ 时，图像轮廓逐渐清晰；
+ 
+ 当 $k=100$ 时，大部分细节恢复；
+ 
+ 当 $k=200$ 时，图像已接近原始图像.
+ 
+说明随着主成分数的增加，图像重构质量显著提升.
+
+\textbf{（4）压缩性能分析:}
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig/exp6/compression_error.png}
+		\caption{重构误差}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{fig/exp6/compression_ratio.png}
+		\caption{压缩率}
+	\end{subfigure}
+	\caption{压缩误差与压缩率随主成分数变化的对比}
+	\label{fig:tradeoff}
+\end{figure}
+
+实验结果如下：
+\[
+\text{MSE}_{k=10}=0.0239,\quad
+\text{MSE}_{k=50}=0.0149,\quad
+\text{MSE}_{k=100}=0.0108,\quad
+\text{MSE}_{k=200}=0.0066
+\]
+
+对应压缩率为：
+\[
+k=10:\;175.52:1,\quad
+k=50:\;35.10:1,\quad
+k=100:\;17.55:1,\quad
+k=200:\;8.78:1
+\]
+
+由图\ref{fig:tradeoff}可以看出：随着主成分数 $k$ 的增加，重构误差单调下降，同时压缩率逐渐降低.该现象表明，在图像压缩过程中，压缩效率与重构质量之间存在典型的权衡关系.
+
+\subsubsection*{实验小结}
+
+本实验基于奇异值分解实现了彩色图像压缩。结果表明：
+
+	1. 彩色图像各通道均具有明显的低秩结构特性；
+	
+	2. 少量主成分即可较好地重构图像主要信息；
+	
+	3. 主成分数越大，重构误差越小，但压缩率下降；
+	
+	4. 图像压缩质量与存储效率之间存在显著的权衡关系.
+
+因此，奇异值分解是一种有效的低秩近似方法，在图像压缩与数据存储中具有重要应用价值.
+ 
+\subsection{本章小结}
+
+本章围绕奇异值分解在实际问题中的应用，选取主成分分析与图像压缩两个典型实例进行了研究.通过理论分析与数值实验相结合的方式，验证了SVD在高维数据处理与信息压缩中的有效性.
+
+在主成分分析部分，通过对MNIST数据集进行奇异值分解，分析了奇异值的衰减规律，并利用前若干主成分实现了数据降维与可视化.实验结果表明，数据具有明显的低秩结构，仅需少量主成分即可保留大部分信息，同时降维后的特征在一定程度上具有良好的判别能力.
+
+在图像压缩部分，通过对彩色图像三个通道分别进行奇异值分解，并构造低秩近似，实现了图像的有效压缩.实验结果表明，随着主成分数的增加，图像重构质量逐渐提高，而压缩率相应降低，体现了压缩效率与重构精度之间的权衡关系.
+
+综合来看，主成分分析与图像压缩虽然应用场景不同，但其本质均基于奇异值分解的低秩逼近思想，即通过提取数据中的主要奇异值与对应子空间，实现对原始数据结构的有效刻画与简化.这一思想不仅揭示了数据的内在结构特征，也为高维数据处理与信息压缩提供了统一的理论框架.
+
+因此，奇异值分解作为一种重要的矩阵分解方法，在数据分析、信号处理及机器学习等领域具有广泛的应用前景.
+
+

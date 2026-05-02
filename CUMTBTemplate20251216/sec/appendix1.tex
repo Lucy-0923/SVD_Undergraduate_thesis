@@ -1,0 +1,94 @@
+% !Mode::"TeX:UTF-8"
+% !TEX encoding = UTF-8
+\addcontentsline{toc}{section}{附录1\hspace{1em} Jacobi SVD算法程序}
+\begin{flushleft}
+	~\\
+	\vspace{-10pt}
+	{\zihao{-3}{\textbf{\BHeiti{附录1\hspace{1em} Jacobi SVD算法程序}}}}
+\end{flushleft}
+\vspace{5pt}
+\setlength{\baselineskip}{20pt}
+
+\begin{lstlisting}[caption={Jacobi SVD算法的MATLAB实现}, label={lst:jacobi_svd}]
+function [U, svals, Vt, elapsed] = jacobi_svd(A, tol, max_sweeps)
+	A = double(A);
+	[m, n] = size(A);
+	V = eye(n);
+
+	tic;
+
+	for sweep = 1:max_sweeps
+			changed = false;
+	
+			pairs = nchoosek(1:n, 2);
+			idx = randperm(size(pairs, 1));
+			pairs = pairs(idx, :);
+	
+			for k = 1:size(pairs, 1)
+			p = pairs(k, 1);
+			q = pairs(k, 2);
+			
+			ap = A(:, p);
+			aq = A(:, q);
+			
+			alpha = ap' * ap;
+			beta  = aq' * aq;
+			gamma = ap' * aq;
+			
+			if abs(gamma) <= tol * sqrt(alpha * beta + 1e-30)
+			continue;
+			end
+			
+			changed = true;
+			
+			tau = (beta - alpha) / (2.0 * gamma);
+			t = sign(tau) / (abs(tau) + sqrt(1.0 + tau^2));
+			c = 1.0 / sqrt(1.0 + t^2);
+			s = c * t;
+			
+			A_p = c * ap - s * aq;
+			A_q = s * ap + c * aq;
+			A(:, p) = A_p;
+			A(:, q) = A_q;
+			
+			vp = V(:, p);
+			vq = V(:, q);
+			V(:, p) = c * vp - s * vq;
+			V(:, q) = s * vp + c * vq;
+		end
+
+		if ~changed
+			break;
+		end
+	end
+
+	svals = vecnorm(A, 2, 1)';
+	[svals, idx] = sort(svals, 'descend');
+	V = V(:, idx);
+	A = A(:, idx);
+
+	U = zeros(m, length(svals));
+	for i = 1:length(svals)
+		if svals(i) > 1e-14
+			U(:, i) = A(:, i) / svals(i);
+		else
+			U(:, i) = 0;
+		end
+	end
+
+	% Gram-Schmidt 正交化
+	for i = 1:size(U, 2)
+		for j = 1:i-1
+			U(:, i) = U(:, i) - (U(:, i)' * U(:, j)) * U(:, j);
+		end
+		nu = norm(U(:, i));
+		if nu > 1e-14
+			U(:, i) = U(:, i) / nu;
+		end
+	end
+
+	Vt = V';
+	elapsed = toc;
+end
+\end{lstlisting}
+

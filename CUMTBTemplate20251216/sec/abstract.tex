@@ -1,0 +1,28 @@
+% !Mode::"TeX:UTF-8"
+% !TEX encoding = UTF-8
+
+ \cAbstract
+ %%%%%%%在下面的大括号里写【中文摘要的内容】，注意不要去掉大括号%%%%%%%
+{
+		奇异值分解（Singular Value Decomposition，SVD）是数值线性代数中的重要矩阵分解方法，在数据降维、图像处理及机器学习等领域具有广泛应用. 针对传统特征分解方法在数值稳定性与适用性方面的不足，SVD以其良好的数值性质和清晰的几何解释成为处理高维数据和病态问题的核心工具. 
+		
+		本文围绕SVD的数值算法及其典型应用展开研究. 首先，系统梳理了奇异值分解的基本理论与几何意义，分析了Golub–Kahan双对角化方法、Jacobi方法以及二分法等典型数值算法的基本原理与实现流程. 在此基础上，利用MATLAB实现相关算法，并通过构造不同类型矩阵（包括随机矩阵与Hilbert病态矩阵）开展数值实验，对比分析各算法在分解精度、正交性误差及计算效率等方面的性能表现. 其次，选取图像压缩与数据降维作为应用背景，通过低秩近似与主成分分析（PCA）验证SVD在特征提取与信息压缩中的有效性. 实验结果表明，各类SVD算法在精度与效率之间存在明显权衡，其中Golub–Kahan算法具有良好的稳定性与通用性，而Jacobi方法在高精度计算中表现更优. 
+		
+		最后，本文对SVD在大规模数据处理与机器学习中的发展趋势进行了讨论. 研究表明，SVD作为连接数学理论与工程应用的重要工具，在大数据与人工智能背景下具有广阔的发展前景. }
+%%%%%%%在下面的大括号里写【中文摘要的关键词】，注意不要去掉大括号%%%%%%%
+{奇异值分解;数值算法;图像压缩;主成分分析;低秩近似}
+
+\eAbstract
+%%%%%%%在下面的大括号里写【英文摘要的内容】，注意不要去掉大括号%%%%%%%
+{
+	Singular Value Decomposition (SVD) is a fundamental matrix factorization method in numerical linear algebra, widely used in data dimensionality reduction, image processing, and machine learning. Compared with those traditional eigenvalue-based methods, SVD exhibits superior numerical stability and a clear geometric interpretation, making it an effective tool for high-dimensional data and ill-conditioned problems.
+	
+	the numerical algorithms of SVD and their applications are studied. The fundamental theory and geometric interpretation are reviewed, and classical algorithms including the Golub–Kahan bidiagonalization method, the Jacobi method, and the bisection method are analyzed. These algorithms are implemented in MATLAB and tested on random and Hilbert matrices. Their performance is compared in terms of decomposition accuracy, orthogonality error, and computational efficiency. Furthermore, the image compression and data dimensionality reduction are considered, and the effectiveness of SVD is verified through low-rank approximation and Principal Component Analysis (PCA). The results show a trade-off between accuracy and efficiency, where the Golub–Kahan method is more stable and general, while the Jacobi method achieves higher accuracy.
+	
+	Finally, the potential of SVD in large-scale data processing and machine learning is discussed. The results indicate that SVD, as a bridge between theory and applications, will continue to play an important role in the era of big data and artificial intelligence.
+		
+}
+%%%%%%%在下面的大括号里写【英文摘要的关键词】，注意不要去掉大括号%%%%%%%
+{Singular Value Decomposition; numerical algorithms; image compression; principal component analysis; low-rank approximation}
+
+
